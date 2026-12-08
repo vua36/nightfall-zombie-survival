@@ -13,6 +13,7 @@ export type ZombieActor = {
   rightArm: THREE.Group
   leftLeg: THREE.Group
   rightLeg: THREE.Group
+  visual: THREE.Group
   hpBarGroup: THREE.Group
   hpBarFill: THREE.Mesh
   kind: ZombieKind
@@ -85,12 +86,28 @@ export function createZombieActor(kind: ZombieKind, pos: THREE.Vector3): ZombieA
   const modelHolder = new THREE.Group()
   rig.add(modelHolder)
 
+  const eyeMat = new THREE.MeshStandardMaterial({
+    color: kind === 'spitter' ? '#b7ff63' : kind === 'tank' ? '#ff8b3d' : '#ff4659',
+    emissive: kind === 'spitter' ? '#78ff2b' : kind === 'tank' ? '#ff4b1f' : '#ff152d',
+    emissiveIntensity: 3.2,
+    roughness: 0.35,
+  })
+  const eyes = new THREE.Group()
+  const eyeY = kind === 'tank' ? 2.05 : kind === 'runner' ? 1.58 : 1.68
+  for (const x of [-0.105, 0.105]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(kind === 'tank' ? 0.055 : 0.04, 8, 6), eyeMat)
+    eye.position.set(x, eyeY, -0.24)
+    eyes.add(eye)
+  }
+  root.add(eyes)
+
   if (isBrowserRuntime()) {
-    const spec = ZOMBIE_MODEL_MAP[kind]
-    void loadStaticModel(spec.url, { targetHeight: spec.height, rotY: Math.PI, groundAtZero: true, castShadow: false }).then(mesh => {
-      if (!mesh) return
-      modelHolder.add(mesh)
-      placeholder.visible = false
+      const spec = ZOMBIE_MODEL_MAP[kind]
+      void loadStaticModel(spec.url, { targetHeight: spec.height, rotY: Math.PI, groundAtZero: true, castShadow: false }).then(mesh => {
+        if (!mesh) return
+        tintGroup(mesh, kind === 'tank' ? 0x81756e : kind === 'spitter' ? 0x879b67 : kind === 'runner' ? 0x756b67 : 0x6f756a)
+        modelHolder.add(mesh)
+        placeholder.visible = false
     })
   }
 
@@ -123,6 +140,7 @@ export function createZombieActor(kind: ZombieKind, pos: THREE.Vector3): ZombieA
     rightArm,
     leftLeg,
     rightLeg,
+    visual: modelHolder,
     hpBarGroup,
     hpBarFill,
     kind,
@@ -193,4 +211,20 @@ export function animateZombie(z: ZombieActor, dt: number, moving: boolean, night
   z.torso.rotation.x = -0.18 + z.hitStagger * 0.4
   z.leftArm.rotation.x = -1.2 + Math.sin(z.phase + 0.5) * 0.22
   z.rightArm.rotation.x = -1.2 - Math.sin(z.phase + 0.5) * 0.22
+  z.visual.rotation.z = THREE.MathUtils.damp(z.visual.rotation.z, moving ? Math.cos(z.phase * 0.5) * 0.035 : 0, 8, dt)
+  z.visual.position.y = THREE.MathUtils.damp(z.visual.position.y, moving ? Math.abs(Math.sin(z.phase)) * 0.035 : 0, 10, dt)
+}
+
+function tintGroup(root: THREE.Object3D, hex: number): void {
+  const tint = new THREE.Color(hex)
+  root.traverse(obj => {
+    const mesh = obj as THREE.Mesh
+    if (!mesh.isMesh) return
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+    for (const material of materials) {
+      const standard = material as THREE.MeshStandardMaterial
+      if (standard.color) standard.color.multiply(tint)
+      if (typeof standard.roughness === 'number') standard.roughness = Math.max(standard.roughness, 0.58)
+    }
+  })
 }

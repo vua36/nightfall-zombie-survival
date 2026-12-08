@@ -769,27 +769,65 @@ export class World {
     const g = new THREE.Group()
     g.position.set(pos.x, 0.05, pos.z)
     const glowMat = new THREE.MeshBasicMaterial({
-      color: '#ff6e1f',
+      color: '#ff9d32',
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.58,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     })
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(3.0, 18), glowMat)
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(2.8, 28), glowMat)
     disc.rotation.x = -Math.PI / 2
+    disc.userData.kind = 'ground'
     g.add(disc)
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2
-      const r = 0.75 + (i % 3) * 0.55
+    const shock = new THREE.Mesh(
+      new THREE.TorusGeometry(1.0, 0.065, 6, 32),
+      new THREE.MeshBasicMaterial({ color: '#ffd37a', transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }),
+    )
+    shock.rotation.x = -Math.PI / 2
+    shock.position.y = 0.06
+    shock.userData.kind = 'shock'
+    g.add(shock)
+
+    const flash = new THREE.Mesh(
+      new THREE.SphereGeometry(0.72, 12, 8),
+      new THREE.MeshBasicMaterial({ color: '#fff0a6', transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
+    )
+    flash.position.y = 0.72
+    flash.userData.kind = 'flash'
+    g.add(flash)
+
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2
+      const r = 0.38 + (i % 3) * 0.34
       const flame = new THREE.Mesh(
-        new THREE.ConeGeometry(0.32, 0.98, 7),
-        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? '#ff9d3b' : '#ff4b1f', transparent: true, opacity: 0.82 }),
+        new THREE.ConeGeometry(0.2 + (i % 2) * 0.09, 0.85 + (i % 3) * 0.24, 8),
+        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? '#ffe07a' : '#ff4b1f', transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending }),
       )
-      flame.position.set(Math.cos(a) * r, 0.46, Math.sin(a) * r)
+      flame.position.set(Math.cos(a) * r, 0.45 + (i % 3) * 0.12, Math.sin(a) * r)
+      flame.rotation.z = Math.sin(a) * 0.28
+      flame.userData.kind = 'flame'
       g.add(flame)
     }
-    const light = new THREE.PointLight('#ff7b24', 18, 15, 1.7)
-    light.position.set(0, 0.9, 0)
+
+    for (let i = 0; i < 5; i++) {
+      const smoke = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28 + i * 0.06, 8, 6),
+        new THREE.MeshBasicMaterial({ color: '#5b5b60', transparent: true, opacity: 0.3, depthWrite: false }),
+      )
+      smoke.position.set((i - 2) * 0.22, 1.0 + i * 0.32, ((i * 3) % 5 - 2) * 0.13)
+      smoke.userData.kind = 'smoke'
+      g.add(smoke)
+    }
+
+    for (let i = 0; i < 10; i++) {
+      const ember = new THREE.Mesh(new THREE.IcosahedronGeometry(0.045, 0), new THREE.MeshBasicMaterial({ color: '#ffc34d', blending: THREE.AdditiveBlending }))
+      const a = (i / 10) * Math.PI * 2
+      ember.position.set(Math.cos(a) * 0.75, 0.8 + (i % 3) * 0.18, Math.sin(a) * 0.75)
+      ember.userData.kind = 'ember'
+      g.add(ember)
+    }
+    const light = new THREE.PointLight('#ff7b24', 22, 17, 1.7)
+    light.position.set(0, 1.05, 0)
     g.add(light)
     this.scene.add(g)
     this.firePatches.push({ mesh: g, light, pos: new THREE.Vector3(pos.x, 0, pos.z), life: 9.5 })
@@ -931,7 +969,36 @@ export class World {
     for (let i = this.firePatches.length - 1; i >= 0; i--) {
       const f = this.firePatches[i]
       f.life -= dt
-      f.light.intensity = Math.max(0, Math.min(1, f.life / 2) * (16 + Math.sin(this.clock * 22 + i) * 3.5))
+      const remaining = THREE.MathUtils.clamp(f.life / 9.5, 0, 1)
+      const age = 1 - remaining
+      f.light.intensity = Math.max(0, Math.min(1, f.life / 2) * (20 + Math.sin(this.clock * 22 + i) * 4.5))
+      for (const child of f.mesh.children) {
+        const kind = child.userData.kind as string | undefined
+        const visual = child as THREE.Mesh
+        if (kind === 'ground') {
+          child.scale.setScalar(0.92 + Math.sin(this.clock * 3.5 + i) * 0.05)
+          ;(visual.material as THREE.MeshBasicMaterial).opacity = 0.28 + remaining * 0.3
+        } else if (kind === 'shock') {
+          child.scale.setScalar(1 + age * 2.35)
+          ;(visual.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 0.82 * (1 - age * 2.2))
+        } else if (kind === 'flash') {
+          const flashLife = THREE.MathUtils.clamp(1 - age * 7, 0, 1)
+          child.scale.setScalar(0.7 + flashLife * 1.15)
+          child.visible = flashLife > 0
+          ;(visual.material as THREE.MeshBasicMaterial).opacity = flashLife * 0.92
+        } else if (kind === 'flame') {
+          child.scale.y = 0.72 + remaining * (0.4 + Math.sin(this.clock * 18 + child.position.x) * 0.18)
+          ;(visual.material as THREE.MeshBasicMaterial).opacity = remaining * 0.88
+        } else if (kind === 'smoke') {
+          child.position.y += dt * (0.16 + child.position.x * 0.02)
+          child.scale.multiplyScalar(1 + dt * 0.12)
+          ;(visual.material as THREE.MeshBasicMaterial).opacity = Math.max(0, Math.min(0.32, age * 0.34))
+        } else if (kind === 'ember') {
+          child.position.y += dt * 0.7
+          child.rotation.x += dt * 4
+          child.visible = remaining > 0.08
+        }
+      }
       if (f.life <= 0) {
         f.mesh.removeFromParent()
         this.firePatches.splice(i, 1)
@@ -1089,8 +1156,10 @@ export class World {
    */
   private makeFortressBase(): { fireLight: THREE.PointLight; flame: THREE.Mesh } {
     const r = CONFIG.base.radius
-    // Base concrete courtyard slab
-    this.box(new THREE.Vector3(r * 2, 0.14, r * 2), new THREE.Vector3(0, 0.07, 0), this.mats.sidewalk, false)
+    // A broader layered courtyard makes the fortress feel like a real compound,
+    // while the perimeter gameplay colliders remain at the original radius.
+    this.box(new THREE.Vector3((r + 1.8) * 2, 0.14, (r + 1.8) * 2), new THREE.Vector3(0, 0.07, 0), this.mats.sidewalk, false)
+    this.box(new THREE.Vector3(19.4, 0.06, 19.4), new THREE.Vector3(0, 0.17, 0), this.mats.concrete, false)
 
     // --- CENTRAL 2-STORY WATCHTOWER (x=0, z=-1.6, deck at y=3.8m) ---
     const deckY = CONFIG.base.watchtowerHeight
@@ -1192,7 +1261,59 @@ export class World {
     this.scene.add(fireLight)
     this.streetLights.push(fireLight)
 
+    this.addFortressDetails()
+
     return { fireLight, flame }
+  }
+
+  private addFortressDetails(): void {
+    const darkMetal = new THREE.MeshStandardMaterial({ color: '#26323d', roughness: 0.62, metalness: 0.72 })
+    const hazard = new THREE.MeshStandardMaterial({ color: '#c9932e', roughness: 0.74, metalness: 0.2 })
+    const canvas = new THREE.MeshStandardMaterial({ color: '#536b67', roughness: 0.92, side: THREE.DoubleSide })
+
+    // Command canopy and repair bay beside the safehouse.
+    this.box(new THREE.Vector3(3.8, 0.16, 2.4), new THREE.Vector3(4.3, 2.2, -4.2), this.mats.concrete, false)
+    for (const x of [2.6, 6.0]) this.box(new THREE.Vector3(0.16, 4.2, 0.16), new THREE.Vector3(x, 2.1, -4.2), darkMetal, false)
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.12, 2.7), canvas)
+    canopy.position.set(4.3, 4.25, -4.2)
+    canopy.rotation.z = -0.035
+    this.scene.add(canopy)
+    const baySign = new THREE.Mesh(
+      new THREE.BoxGeometry(2.4, 0.38, 0.08),
+      new THREE.MeshStandardMaterial({ color: '#f5b841', emissive: '#8a5c18', emissiveIntensity: 0.5, roughness: 0.62 }),
+    )
+    baySign.position.set(4.3, 3.85, -2.83)
+    this.scene.add(baySign)
+
+    // Sandbag firing nests and warning chevrons make the courtyard read as a fortress.
+    for (const [x, z, rot] of [[-7.1, 6.0, 0.2], [7.1, 6.0, -0.2], [-7.2, -6.6, -0.2], [7.2, -6.6, 0.2]] as const) {
+      for (let i = -1; i <= 1; i++) {
+        const bag = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.42, 0.42), this.mats.wood)
+        bag.position.set(x + Math.cos(rot) * i * 0.7, 0.22 + Math.abs(i) * 0.08, z + Math.sin(rot) * i * 0.7)
+        bag.rotation.y = rot
+        bag.castShadow = true
+        this.scene.add(bag)
+      }
+    }
+
+    // Four compact floodlight/flag posts give the base a strong silhouette at night.
+    for (const [x, z, color] of [[-8.4, -8.2, '#53c8ff'], [8.4, -8.2, '#ff526c'], [-8.4, 8.2, '#ffd35a'], [8.4, 8.2, '#62ff9a']] as const) {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 4.8, 8), darkMetal)
+      pole.position.set(x, 2.4, z)
+      this.scene.add(pole)
+      const lamp = new THREE.PointLight(color, 0, 10, 1.8)
+      lamp.position.set(x, 4.7, z)
+      this.scene.add(lamp)
+      this.streetLights.push(lamp)
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.28, 0.04), hazard)
+      stripe.position.set(x, 3.7, z - 0.08)
+      this.scene.add(stripe)
+    }
+
+    // Low concrete separators create believable vehicle lanes without new blockers.
+    for (const z of [-7.6, 7.6]) {
+      for (let x = -4.8; x <= 4.8; x += 1.6) this.box(new THREE.Vector3(1.05, 0.28, 0.22), new THREE.Vector3(x, 0.14, z), hazard, false)
+    }
   }
 
   /** Named city landmarks surrounding the central defense fortress for daytime scavenging. */
@@ -1252,6 +1373,9 @@ export class World {
   /** Realistic multi-story brick & concrete apartment buildings framing the urban horizon. */
   private makeCityBlocks(): void {
     const warmWin = new THREE.MeshStandardMaterial({ color: '#ffd485', emissive: '#ffad42', emissiveIntensity: 0.65, roughness: 0.35 })
+    const coolWin = new THREE.MeshStandardMaterial({ color: '#6e9db5', emissive: '#1d3a4d', emissiveIntensity: 0.22, roughness: 0.28, metalness: 0.12 })
+    const frame = new THREE.MeshStandardMaterial({ color: '#3b414b', roughness: 0.7, metalness: 0.45 })
+    const awning = new THREE.MeshStandardMaterial({ color: '#7d4d3c', roughness: 0.86, side: THREE.DoubleSide })
     const rand = rng(2026)
 
     const blocks: Array<[number, number, number, number, number]> = [
@@ -1275,11 +1399,36 @@ export class World {
       for (let f = 1; f < floors; f++) {
         for (let col = -1; col <= 1; col++) {
           const lit = rand() > 0.8
-          const win = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.5, 0.1), lit ? warmWin : this.mats.glassDark)
+          const win = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.5, 0.1), lit ? warmWin : coolWin)
           win.position.set(x + col * (w * 0.27), f * 3.2, z + (z < 0 ? d * 0.5 + 0.05 : -d * 0.5 - 0.05))
           this.scene.add(win)
+          const sill = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.08, 0.18), frame)
+          sill.position.set(win.position.x, win.position.y - 0.82, win.position.z + (z < 0 ? -0.08 : 0.08))
+          this.scene.add(sill)
+          if (f % 2 === 0 && col !== 0) {
+            const balcony = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 0.8), frame)
+            balcony.position.set(win.position.x, win.position.y - 0.9, win.position.z + (z < 0 ? 0.45 : -0.45))
+            this.scene.add(balcony)
+          }
+        }
+        // Side-wall windows break up the flat box silhouette.
+        for (const side of [-1, 1]) {
+          const sideWin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.25, 1.2), rand() > 0.78 ? warmWin : coolWin)
+          sideWin.position.set(x + side * (w * 0.5 + 0.05), f * 3.2, z)
+          this.scene.add(sideWin)
         }
       }
+
+      // Rooftop service clutter and a small overhang create recognizable skyline landmarks.
+      const penthouse = new THREE.Mesh(new THREE.BoxGeometry(w * 0.32, 1.0, d * 0.3), this.mats.concreteBlock)
+      penthouse.position.set(x - w * 0.18, h + 0.5, z + d * 0.08)
+      this.scene.add(penthouse)
+      const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.72, 1.25, 12), frame)
+      tank.position.set(x + w * 0.22, h + 0.72, z - d * 0.18)
+      this.scene.add(tank)
+      const roofLip = new THREE.Mesh(new THREE.BoxGeometry(w + 0.85, 0.18, d + 0.85), awning)
+      roofLip.position.set(x, h + 0.56, z)
+      this.scene.add(roofLip)
     }
   }
 

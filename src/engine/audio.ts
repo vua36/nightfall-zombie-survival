@@ -32,6 +32,7 @@ export class Audio {
   private rainNode?: AudioBufferSourceNode
   private musicOn = false
   private musicSource?: AudioBufferSourceNode
+  private fallbackMusicNodes: OscillatorNode[] = []
   private buffers = new Map<string, AudioBuffer>()
   private loading = new Map<string, Promise<AudioBuffer | undefined>>()
   private preloaded = false
@@ -249,6 +250,20 @@ export class Audio {
         tone(560, 110, 0.28, 'sawtooth', 0.26, 0)
         tone(180, 52, 0.45, 'triangle', 0.24, 0.08)
         break
+      case 'pickup':
+        tone(720, 1180, 0.11, 'sine', 0.22, 0)
+        tone(1040, 1560, 0.13, 'triangle', 0.16, 0.07)
+        break
+      case 'craft':
+        tone(180, 420, 0.12, 'square', 0.16, 0)
+        tone(420, 820, 0.16, 'triangle', 0.18, 0.1)
+        break
+      case 'ui': tone(520, 320, 0.08, 'square', 0.11); break
+      case 'growl': tone(92, 42, 0.42, 'sawtooth', 0.28); break
+      case 'hit': tone(180, 55, 0.12, 'square', 0.22); break
+      case 'hurt': tone(115, 48, 0.28, 'sawtooth', 0.28); break
+      case 'wave': tone(72, 145, 0.7, 'sawtooth', 0.2); tone(145, 72, 0.8, 'triangle', 0.18, 0.2); break
+      case 'phase': tone(260, 520, 0.35, 'triangle', 0.16); break
       case 'thunder':
         tone(95, 28, 1.4, 'sawtooth', 0.34, 0)
         tone(65, 24, 1.8, 'triangle', 0.28, 0.25)
@@ -279,7 +294,26 @@ export class Audio {
       playIfReady(existing)
       return
     }
-    void this.loadKey('music', AUDIO_STORAGE_URLS.music).then(playIfReady)
+    void this.loadKey('music', AUDIO_STORAGE_URLS.music).then(buf => {
+      if (buf) playIfReady(buf)
+      else this.startFallbackMusic()
+    })
+  }
+
+  private startFallbackMusic(): void {
+    if (!this.musicOn || this.fallbackMusicNodes.length || this.ctx.state !== 'running') return
+    const pad = (frequency: number, type: OscillatorType, volume: number): void => {
+      const osc = this.ctx.createOscillator()
+      const gain = this.ctx.createGain()
+      osc.type = type
+      osc.frequency.value = frequency
+      gain.gain.value = volume
+      osc.connect(gain).connect(this.music)
+      osc.start()
+      this.fallbackMusicNodes.push(osc)
+    }
+    pad(55, 'triangle', 0.08)
+    pad(82.4, 'sine', 0.035)
   }
 
   stopMusic(): void {
@@ -292,5 +326,9 @@ export class Audio {
       }
       this.musicSource = undefined
     }
+    for (const node of this.fallbackMusicNodes) {
+      try { node.stop() } catch { /* Already stopped */ }
+    }
+    this.fallbackMusicNodes = []
   }
 }

@@ -7,6 +7,7 @@ import type { Quality } from '../engine/save'
 import { MODEL_URLS, isBrowserRuntime, loadStaticModel } from './assets3d'
 import { FollowCamera } from './camera'
 import { CONFIG } from './config'
+import { Effects } from './fx'
 import { Player, type PlayerEvent } from './player'
 import {
   applySurvivalDamage,
@@ -88,6 +89,7 @@ export class Game {
   private readonly loot: LootPickup[] = []
   private readonly tracers: BulletTracer[] = []
   private readonly sparks: BloodSpark[] = []
+  private readonly effects = new Effects()
 
   private simTime = 0
   private time = 0
@@ -122,6 +124,7 @@ export class Game {
       this.player.shadowMesh,
       this.player.flashlight,
       this.player.flashlightTarget,
+      this.effects.mesh,
     )
 
     this.run = createRun(0, CONFIG, this.playstyle)
@@ -162,6 +165,7 @@ export class Game {
     this.lastAlertTime = -99
     this.tutorialLook = 0
     this.tutorial = tutorial ? 'move' : null
+    this.effects?.clear()
     this.hooks.hint(this.tutorial)
 
     // Bright sunny daytime starts with just a few distant street stragglers
@@ -447,6 +451,7 @@ export class Game {
     }
 
     // Fade bullet tracers
+    this.effects?.update(frameSeconds)
     if (this.tracers) {
       for (let i = this.tracers.length - 1; i >= 0; i--) {
         const tr = this.tracers[i]
@@ -1419,6 +1424,9 @@ export class Game {
       if (w?.isGate && !w.breached) {
         const res = toggleGate(this.run, w.id)
         this.run = res.state
+        this.run.nearPrompt = res.state.base.walls.find(item => item.id === w.id)?.open
+          ? `[E] Đóng ${w.label} · Cổng đang MỞ, zombie có thể vào!`
+          : `[E] Mở ${w.label} · Giữ cổng ĐÓNG khi phòng thủ ban đêm`
         this.audio.play('ui')
         this.hooks.popup(res.message, this.project(p.clone().add(new THREE.Vector3(0, 1.9, 0))), res.ok ? 'score' : 'hurt')
         return
@@ -1446,6 +1454,7 @@ export class Game {
     // 4. Loot pickup
     for (const l of this.loot) {
       if (!l.taken && l.mesh.position.distanceTo(p) < 2.7) {
+        const pickupAt = l.mesh.position.clone().add(new THREE.Vector3(0, 0.55, 0))
         l.taken = true
         l.mesh.visible = false
         switch (l.kind) {
@@ -1479,6 +1488,7 @@ export class Game {
         }
         this.run.score += 50
         this.syncWeaponAliases()
+        this.effects?.burst(pickupAt, l.kind === 'radio' ? '#42ff9e' : l.kind === 'medkit' || l.kind === 'bandage' ? '#ff6680' : '#ffd35a', 30, 7)
         this.audio.play('pickup')
         this.hooks.popup(`+ ${l.label}`, this.project(l.mesh.position), 'score')
         return
