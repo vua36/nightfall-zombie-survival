@@ -84,6 +84,7 @@ export type WallVisual = {
   lastLevel: number
   lastBreached: boolean
   lastOpen: boolean
+  gateProgress: number
 }
 
 export type TurretVisual = {
@@ -408,6 +409,7 @@ export class World {
       lastLevel: -1,
       lastBreached: false,
       lastOpen: false,
+      gateProgress: 0,
     })
   }
 
@@ -551,15 +553,18 @@ export class World {
         v.levelHolders[1].visible = !w.breached && w.level === 1
         v.levelHolders[2].visible = !w.breached && w.level === 2
         v.levelHolders[3].visible = !w.breached && w.level === 3
-        if (w.isGate) {
-          v.levelHolders[1].visible = !w.breached && !w.open && w.level === 1
-          v.levelHolders[2].visible = !w.breached && !w.open && w.level === 2
-          v.levelHolders[3].visible = !w.breached && !w.open && w.level === 3
-        }
         v.rubbleGroup.visible = w.breached
         if (v.gateHint) {
           ;(v.gateHint.material as THREE.MeshBasicMaterial).color.setHex(w.breached ? 0xff3b3b : w.open ? 0xf5b841 : 0x52d68a)
         }
+      }
+
+      if (w.isGate) {
+        const target = w.breached || !w.open ? 0 : 1
+        v.gateProgress += (target - v.gateProgress) * Math.min(1, dt * 5.5)
+        const eased = v.gateProgress * v.gateProgress * (3 - 2 * v.gateProgress)
+        const slide = eased * w.width * 0.92
+        for (const holder of Object.values(v.levelHolders)) holder.position.x = slide
       }
 
       const ratio = w.hp / Math.max(1, w.maxHp)

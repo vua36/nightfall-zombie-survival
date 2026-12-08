@@ -652,7 +652,7 @@ body.has-touch .weapon-slots { justify-content: center; }
 .touch-interact.is-disabled { opacity: .48; border-color: #8791a5; color: #b3bac8; }
 .touch-upgrade { right: calc(100px + var(--safe-r)); bottom: calc(144px + var(--safe-b)); width: 48px; height: 48px; border-color: #63d494; font-size: 10px; }
 .touch-reload { right: calc(28px + var(--safe-r)); bottom: calc(106px + var(--safe-b)); width: 50px; height: 50px; }
-.touch-craft { left: calc(16px + var(--safe-l)); bottom: calc(16px + var(--safe-b)); width: 52px; height: 52px; }
+.touch-craft { left: calc(16px + var(--safe-l)); top: calc(96px + var(--safe-t)); bottom: auto; width: 52px; height: 52px; border-color: var(--cyan); }
 .touch-flash { right: calc(162px + var(--safe-r)); bottom: calc(28px + var(--safe-b)); width: 46px; height: 46px; }
 .touch-molotov { right: calc(162px + var(--safe-r)); bottom: calc(86px + var(--safe-b)); width: 46px; height: 46px; border-color: #ff7a45; }
 
