@@ -192,11 +192,12 @@ export class Ui {
       prompt.textContent = run.nearPrompt
       prompt.classList.toggle('is-active', Boolean(run.nearPrompt))
     }
-    const interactButton = this.root.querySelector<HTMLElement>('[data-touch="interact"]')
+    const interactButton = this.root.querySelector<HTMLButtonElement>('[data-touch="interact"]')
     if (interactButton) {
       const text = run.nearPrompt
       const label = /Nhặt/i.test(text) ? 'NHẶT' : /Xây/i.test(text) ? 'XÂY' : /Nạp/i.test(text) ? 'NẠP' : /đầy đạn|TỐI ĐA/i.test(text) ? 'ĐẦY' : /Mở/i.test(text) ? 'MỞ' : /Đóng/i.test(text) ? 'ĐÓNG' : /Sửa|DỰNG/i.test(text) ? 'SỬA' : 'TƯƠNG TÁC'
       interactButton.textContent = label
+      interactButton.disabled = label === 'ĐẦY'
       interactButton.classList.toggle('is-disabled', label === 'ĐẦY')
     }
 
