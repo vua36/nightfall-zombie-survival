@@ -101,6 +101,9 @@ export type TurretVisual = {
   lvl2Trim: THREE.Group
   lvl3Trim: THREE.Group
   muzzleFlashTimer: number
+  gunFallback: THREE.Mesh
+  detailLoading: boolean
+  detailLoaded: boolean
 }
 
 type FlickerLamp = { light: THREE.PointLight; bulb: THREE.Mesh; baseIntensity: number; seed: number; emergency?: boolean }
@@ -389,12 +392,13 @@ export class World {
       group.add(gateHint)
     }
 
-    // Solid Rapier wall collider for non-gate segments (gates allow survivor passage while blocking zombies in AI)
+    // Solid Rapier collider: closed gates also block the survivor; open/breached gates are passable.
     let collider: RAPIER.Collider | null = null
-    if (!w.isGate) {
+    if (!w.isGate || (!w.open && !w.breached)) {
       const sizeX = Math.abs(Math.cos(w.rotY)) > 0.5 ? w.width : 0.72
       const sizeZ = Math.abs(Math.cos(w.rotY)) > 0.5 ? 0.72 : w.width
-      collider = this.physics.addStaticBox(new THREE.Vector3(w.x, 1.4, w.z), new THREE.Vector3(sizeX, 2.8, sizeZ))
+      const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), w.rotY)
+      collider = this.physics.addStaticBox(new THREE.Vector3(w.x, 1.4, w.z), new THREE.Vector3(sizeX, 2.8, sizeZ), rotation)
     }
 
     this.wallVisuals.set(w.id, {
@@ -478,20 +482,6 @@ export class World {
     lvl3Trim.visible = false
     headPivot.add(lvl3Trim)
 
-    if (isBrowserRuntime()) {
-      void loadStaticModel(MODEL_URLS.lmg, { targetMaxDim: 1.45, rotY: Math.PI, groundAtZero: false }).then(m => {
-        if (!m) return
-        m.position.set(0, 0.12, -0.35)
-        headPivot.add(m)
-        gunFallback.visible = false
-      })
-      void loadStaticModel(MODEL_URLS.ammoCan, { targetHeight: 0.36, groundAtZero: true }).then(m => {
-        if (!m) return
-        m.position.set(0.42, 0.95, 0.15)
-        builtGroup.add(m)
-      })
-    }
-
     const muzzlePoint = new THREE.Object3D()
     muzzlePoint.position.set(0, 0.12, -1.2)
     headPivot.add(muzzlePoint)
@@ -537,6 +527,32 @@ export class World {
       lvl2Trim,
       lvl3Trim,
       muzzleFlashTimer: 0,
+      gunFallback,
+      detailLoading: false,
+      detailLoaded: false,
+    })
+    const visual = this.turretVisuals.get(t.id)!
+    if (t.built) this.loadTurretDetails(visual)
+  }
+
+  private loadTurretDetails(tv: TurretVisual): void {
+    if (!isBrowserRuntime() || tv.detailLoading || tv.detailLoaded) return
+    tv.detailLoading = true
+    void Promise.all([
+      loadStaticModel(MODEL_URLS.lmg, { targetMaxDim: 1.45, rotY: Math.PI, groundAtZero: false, castShadow: false }),
+      loadStaticModel(MODEL_URLS.ammoCan, { targetHeight: 0.36, groundAtZero: true, castShadow: false }),
+    ]).then(([gun, ammo]) => {
+      if (gun) {
+        gun.position.set(0, 0.12, -0.35)
+        tv.headPivot.add(gun)
+        tv.gunFallback.visible = false
+      }
+      if (ammo) {
+        ammo.position.set(0.42, 0.95, 0.15)
+        tv.builtGroup.add(ammo)
+      }
+      tv.detailLoaded = true
+      tv.detailLoading = false
     })
   }
 
@@ -560,6 +576,17 @@ export class World {
       }
 
       if (w.isGate) {
+        const shouldBlock = !w.open && !w.breached
+        if (shouldBlock !== Boolean(v.collider)) {
+          if (v.collider) this.physics.world.removeCollider(v.collider, true)
+          v.collider = shouldBlock
+            ? this.physics.addStaticBox(
+                new THREE.Vector3(w.x, 1.4, w.z),
+                new THREE.Vector3(Math.abs(Math.cos(w.rotY)) > 0.5 ? w.width : 0.72, 2.8, Math.abs(Math.cos(w.rotY)) > 0.5 ? 0.72 : w.width),
+                new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), w.rotY),
+              )
+            : null
+        }
         const target = w.breached || !w.open ? 0 : 1
         v.gateProgress += (target - v.gateProgress) * Math.min(1, dt * 5.5)
         const eased = v.gateProgress * v.gateProgress * (3 - 2 * v.gateProgress)
@@ -587,6 +614,7 @@ export class World {
 
       tv.unbuiltRing.visible = !t.built
       tv.builtGroup.visible = t.built
+      if (t.built) this.loadTurretDetails(tv)
       if (!t.built) {
         const pulse = 1 + Math.sin(this.clock * 4) * 0.08
         tv.unbuiltRing.scale.setScalar(pulse)

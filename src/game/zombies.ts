@@ -87,7 +87,7 @@ export function createZombieActor(kind: ZombieKind, pos: THREE.Vector3): ZombieA
 
   if (isBrowserRuntime()) {
     const spec = ZOMBIE_MODEL_MAP[kind]
-    void loadStaticModel(spec.url, { targetHeight: spec.height, rotY: Math.PI, groundAtZero: true }).then(mesh => {
+    void loadStaticModel(spec.url, { targetHeight: spec.height, rotY: Math.PI, groundAtZero: true, castShadow: false }).then(mesh => {
       if (!mesh) return
       modelHolder.add(mesh)
       placeholder.visible = false

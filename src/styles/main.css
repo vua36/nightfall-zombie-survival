@@ -672,6 +672,31 @@ body.has-touch .weapon-slots { justify-content: center; }
   .controls-legend { display: none; }
 }
 
+@media (orientation: landscape) and (pointer: coarse) {
+  .screen-title { overflow-x: hidden; overflow-y: auto; }
+  .title-block {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: min(92vw, 920px);
+    min-height: 100%;
+    margin: 0 auto;
+    padding: calc(12px + var(--safe-t)) calc(14px + var(--safe-r)) calc(22px + var(--safe-b));
+    gap: 8px;
+    justify-content: center;
+  }
+  .logo { gap: 9px; }
+  .logo-badge { width: 42px; height: 42px; }
+  .logo-text { font-size: clamp(30px, 7vw, 58px); }
+  .logo-sub { font-size: 9px; letter-spacing: .18em; }
+  .tagline { max-width: 72ch; font-size: 12px; line-height: 1.25; }
+  .playstyle-grid { gap: 6px; }
+  .style-card { min-height: 58px; padding: 7px 9px; }
+  .style-card small { font-size: 10px; line-height: 1.15; }
+  .title-best { top: calc(8px + var(--safe-t)); right: calc(10px + var(--safe-r)); font-size: 9px; padding: 5px 8px; }
+}
+
 /* Touch phones are intentionally landscape-only; desktop/tablet portrait remains usable for preview. */
 @media (orientation: portrait) and (pointer: coarse) {
   .rotate-device {

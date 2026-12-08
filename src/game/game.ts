@@ -839,10 +839,10 @@ export class Game {
     if (this.phase === 'night' && this.run.phaseTimeLeft > 22) {
       this.nightReinforceTimer -= dt
       if (this.nightReinforceTimer <= 0) {
-        this.nightReinforceTimer = Math.max(24, 38 - this.run.night * 4)
+        this.nightReinforceTimer = Math.max(20, 32 - this.run.night * 3)
         const alive = this.zombies.filter(z => !z.dead).length
-        if (alive < 26) {
-          this.spawnSiegeWave(5 + this.run.night * 2)
+        if (alive < 42) {
+          this.spawnSiegeWave(9 + this.run.night * 3)
         }
       }
     }
@@ -868,7 +868,7 @@ export class Game {
       this.audio.startMusic()
       this.audio.setRainLevel(this.run.weather === 'storm' ? 0.95 : 0.45)
       this.audio.play('phase')
-      this.spawnSiegeWave(9 + this.run.wave * 4)
+      this.spawnSiegeWave(18 + this.run.wave * 6)
     } else {
       this.phase = 'day'
       this.run.phaseOfDay = 'day'
@@ -1044,7 +1044,7 @@ export class Game {
         if (z.cooldown <= 0) {
           z.cooldown = z.kind === 'runner' ? 0.85 : z.kind === 'tank' ? 1.35 : 1.1
           z.attackPulse = 1
-          const wallDmg = z.kind === 'tank' ? 42 : z.kind === 'runner' ? 14 : 18
+          const wallDmg = z.kind === 'tank' ? 52 : z.kind === 'runner' ? 19 : 24
           const res = damageWallSegment(this.run, attackingWallSegment.id, wallDmg)
           this.run = res.state
           this.spawnBloodBurst(new THREE.Vector3(attackingWallSegment.x, 1.1, attackingWallSegment.z), 3)
@@ -1061,7 +1061,7 @@ export class Game {
         const dist = Math.hypot(dx, dz)
         if (dist > 0.25) {
           const dir = new THREE.Vector3(dx / dist, 0, dz / dist)
-          const nightBoost = isNight ? 1.18 : 0.92
+          const nightBoost = isNight ? 1.32 : 0.92
           const crawlSlow = z.crawling ? 0.42 : 1.0
           const moveDist = z.baseSpeed * nightBoost * crawlSlow * dt
 
@@ -1115,7 +1115,7 @@ export class Game {
       if (horizDist < meleeReach && vertGap < 1.8 && z.cooldown <= 0 && !this.run.hiding) {
         z.cooldown = CONFIG.combat.zombieAttackCooldown * (z.kind === 'runner' ? 0.72 : 1)
         z.attackPulse = 1
-        const hpDmg = z.kind === 'tank' ? 28 : z.kind === 'runner' ? 14 : 18
+        const hpDmg = z.kind === 'tank' ? 34 : z.kind === 'runner' ? 18 : 22
         const infGain = z.kind === 'spitter' ? 16 : 9
         const result = applySurvivalDamage(this.run, hpDmg, infGain, 6)
         this.run = result.state

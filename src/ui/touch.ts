@@ -22,6 +22,19 @@ export class TouchControls {
     const enable = () => document.body.classList.add('has-touch')
     if (matchMedia('(pointer: coarse)').matches) enable()
     window.addEventListener('touchstart', enable, { once: true, passive: true })
+    const stopGesture = (e: Event) => e.preventDefault()
+    document.addEventListener('gesturestart', stopGesture, { passive: false })
+    document.addEventListener('gesturechange', stopGesture, { passive: false })
+    let lastTouchEnd = 0
+    document.addEventListener(
+      'touchend',
+      e => {
+        const now = Date.now()
+        if (now - lastTouchEnd < 350) e.preventDefault()
+        lastTouchEnd = now
+      },
+      { passive: false },
+    )
     window.addEventListener(
       'pointerdown',
       e => {
