@@ -595,7 +595,7 @@ export class World {
       }
 
       const ratio = w.hp / Math.max(1, w.maxHp)
-      const showBar = ratio < 0.99 || w.breached
+      const showBar = w.isGate || ratio < 0.99 || w.breached
       v.hpBarGroup.visible = showBar
       if (showBar) {
         const clamped = Math.max(0.02, ratio)
