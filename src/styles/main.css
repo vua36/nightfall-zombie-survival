@@ -290,11 +290,22 @@ button { font: inherit; color: inherit; }
 .phase-tag.is-night { color: #ff5b73; }
 .survival-top strong { font-size: 28px; line-height: 1; color: var(--cream); }
 .hud-timer { min-width: 64px; text-align: right; }
+.hud-compact { display: none; align-items: center; gap: 3px; flex: 1; min-width: 0; }
+.hud-compact > span { display: inline-flex; align-items: center; gap: 2px; min-width: 0; padding: 3px 3px; border-radius: 4px; background: rgba(255,255,255,.08); color: var(--cream); font-size: 9px; }
+.compact-icon { display: grid; place-items: center; width: 15px; height: 15px; border-radius: 3px; font-style: normal; font-size: 9px; font-weight: 900; color: #0b0e16; background: var(--amber); }
+.icon-ammo { background: #ff6372; }
+.icon-wood { background: #c28a52; }
+.icon-metal { background: #9bb0c7; }
+.icon-food { background: #e8a445; }
+.icon-water { background: #45b8e8; }
+.survival.is-collapsed .hud-compact { display: flex; }
+.survival.is-collapsed .hud-timer { display: none; }
 .hud-collapse { width: 25px; height: 25px; padding: 0; border: 1px solid rgba(255,255,255,.2); border-radius: 6px; background: rgba(255,255,255,.08); color: var(--cream); font-size: 18px; line-height: 1; cursor: pointer; }
 .hud-collapse:hover { border-color: var(--amber); color: var(--amber); }
-.survival.is-collapsed { width: 188px; gap: 0; padding: 9px 11px; }
+.survival.is-collapsed { width: 260px; gap: 0; padding: 9px 11px; }
 .survival.is-collapsed > :not(.survival-top) { display: none; }
 .survival.is-collapsed .survival-top { border-bottom: 0; padding-bottom: 0; }
+.survival.is-collapsed .survival-top > div:first-child { display: none; }
 .survival.is-collapsed .phase-tag { display: none; }
 .survival.is-collapsed .hud-kicker { margin: 0; }
 .hud-block { padding: 6px 8px; border-radius: 7px; background: rgba(8, 12, 20, .32); }
@@ -470,6 +481,7 @@ button { font: inherit; color: inherit; }
   color: var(--cream);
 }
 .t-ready { background: rgba(34, 96, 62, 0.55); border: 1px solid rgba(82, 224, 136, 0.5); color: #d1ffe2; }
+.t-low { background: rgba(164, 24, 34, 0.78); border: 1px solid #ff5e6c; color: #fff; }
 .t-empty { background: rgba(164, 24, 34, 0.75); border: 1px solid #ff5e6c; color: #fff; }
 .t-unbuilt { background: rgba(120, 92, 30, 0.42); border: 1px solid rgba(245, 184, 65, 0.4); color: #ffe5ad; }
 
@@ -637,6 +649,7 @@ body.has-touch .weapon-slots { justify-content: center; }
 .touch-shoot { right: calc(20px + var(--safe-r)); bottom: calc(24px + var(--safe-b)); width: 70px; height: 70px; background: rgba(201, 45, 66, 0.86); border-color: #ff8c9b; font-size: 13px; }
 .touch-jump { right: calc(100px + var(--safe-r)); bottom: calc(20px + var(--safe-b)); width: 52px; height: 52px; }
 .touch-interact { right: calc(100px + var(--safe-r)); bottom: calc(84px + var(--safe-b)); width: 52px; height: 52px; border-color: var(--amber); }
+.touch-interact.is-disabled { opacity: .48; border-color: #8791a5; color: #b3bac8; }
 .touch-upgrade { right: calc(100px + var(--safe-r)); bottom: calc(144px + var(--safe-b)); width: 48px; height: 48px; border-color: #63d494; font-size: 10px; }
 .touch-reload { right: calc(28px + var(--safe-r)); bottom: calc(106px + var(--safe-b)); width: 50px; height: 50px; }
 .touch-craft { left: calc(16px + var(--safe-l)); bottom: calc(16px + var(--safe-b)); width: 52px; height: 52px; }

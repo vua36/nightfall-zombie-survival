@@ -121,6 +121,12 @@ export class Ui {
     this.slot('metal', `${run.metal}`)
     this.slot('radio', `${run.radioParts}/${run.radioPartsNeeded}`)
     this.slot('score', `${run.score}`)
+    const activeWep = run.weapons[run.weaponSlot]
+    this.slot('compact-ammo', run.weaponSlot === 1 ? '—' : `${activeWep.ammo}/${activeWep.reserve}`)
+    this.slot('compact-wood', `${run.wood}`)
+    this.slot('compact-metal', `${run.metal}`)
+    this.slot('compact-food', `${run.food}`)
+    this.slot('compact-water', `${run.water}`)
 
     // Base defense summary (Walls/Gates integrity & Auto-Turrets ammo status)
     const baseEl = this.root.querySelector<HTMLElement>('.base-status')
@@ -136,9 +142,11 @@ export class Ui {
         b.emptyTurrets > 0
           ? `Tháp súng ${b.builtTurrets}/4 · ⚠ ${b.emptyTurrets} HẾT ĐẠN`
           : `Tháp súng ${b.builtTurrets}/4 · Đầy đạn`
+      const lowTurrets = b.turrets.filter(t => t.built && t.ammo > 0 && t.ammo / Math.max(1, t.maxAmmo) < 0.25).length
       const openGates = b.walls.filter(w => w.isGate && w.open).length
-      baseEl.textContent = `${wallText} · ${turretText}${openGates ? ` · ⚠ ${openGates} CỔNG MỞ` : ''}${run.onWatchtower ? ' · THÁP CANH' : ''}`
-      baseEl.classList.toggle('is-alert', b.breachedCount > 0 || b.emptyTurrets > 0 || b.underAttackTimer > 0 || openGates > 0)
+      const ammoWarning = lowTurrets > 0 && b.emptyTurrets === 0 ? ` · ⚠ ${lowTurrets} SẮP HẾT ĐẠN` : ''
+      baseEl.textContent = `${wallText} · ${turretText}${ammoWarning}${openGates ? ` · ⚠ ${openGates} CỔNG MỞ` : ''}${run.onWatchtower ? ' · THÁP CANH' : ''}`
+      baseEl.classList.toggle('is-alert', b.breachedCount > 0 || b.emptyTurrets > 0 || lowTurrets > 0 || b.underAttackTimer > 0 || openGates > 0)
     }
 
     // Compass objective
@@ -152,7 +160,6 @@ export class Ui {
     }
 
     // Active weapon & quick items
-    const activeWep = run.weapons[run.weaponSlot]
     this.slot('ammo', run.weaponSlot === 1 ? 'CẬN CHIẾN' : run.reloading ? 'ĐANG NẠP...' : `${activeWep.ammo}/${activeWep.reserve}`)
     this.slot(
       'weapon-name',
@@ -184,6 +191,13 @@ export class Ui {
     if (prompt) {
       prompt.textContent = run.nearPrompt
       prompt.classList.toggle('is-active', Boolean(run.nearPrompt))
+    }
+    const interactButton = this.root.querySelector<HTMLElement>('[data-touch="interact"]')
+    if (interactButton) {
+      const text = run.nearPrompt
+      const label = /Nhặt/i.test(text) ? 'NHẶT' : /Xây/i.test(text) ? 'XÂY' : /Nạp/i.test(text) ? 'NẠP' : /đầy đạn|TỐI ĐA/i.test(text) ? 'ĐẦY' : /Mở/i.test(text) ? 'MỞ' : /Đóng/i.test(text) ? 'ĐÓNG' : /Sửa|DỰNG/i.test(text) ? 'SỬA' : 'TƯƠNG TÁC'
+      interactButton.textContent = label
+      interactButton.classList.toggle('is-disabled', label === 'ĐẦY')
     }
 
     // Event announcement banner
@@ -336,6 +350,7 @@ export class Ui {
         .map(t => {
           if (!t.built) return `<span class="t-pill t-unbuilt">${t.label}: Chưa xây</span>`
           if (t.ammo <= 0) return `<span class="t-pill t-empty">${t.label} (Lv${t.level}): HẾT ĐẠN!</span>`
+          if (t.ammo / Math.max(1, t.maxAmmo) < 0.25) return `<span class="t-pill t-low">${t.label} (Lv${t.level}): SẮP HẾT ${t.ammo}/${t.maxAmmo}</span>`
           return `<span class="t-pill t-ready">${t.label} (Lv${t.level}): ${t.ammo}/${t.maxAmmo}</span>`
         })
         .join('')
@@ -545,6 +560,7 @@ export class Ui {
       <div class="hud-panel survival">
         <div class="survival-top">
           <div><span class="hud-kicker">THỜI GIAN</span><b class="phase-tag" data-slot="phase">NGÀY 1 · NẮNG SÁNG</b></div>
+          <div class="hud-compact" aria-label="Chỉ số nhanh"><span><i class="compact-icon icon-ammo">Đ</i><b data-slot="compact-ammo">12/48</b></span><span><i class="compact-icon icon-wood">G</i><b data-slot="compact-wood">4</b></span><span><i class="compact-icon icon-metal">K</i><b data-slot="compact-metal">4</b></span><span><i class="compact-icon icon-food">Ă</i><b data-slot="compact-food">1</b></span><span><i class="compact-icon icon-water">N</i><b data-slot="compact-water">1</b></span></div>
           <strong class="hud-timer" data-slot="timer">5:00</strong>
           <button class="hud-collapse" data-action="toggle-hud" aria-label="Thu bảng trạng thái">−</button>
         </div>
@@ -588,7 +604,7 @@ export class Ui {
         <div class="touch-stick"><i></i></div>
         <button class="touch-btn touch-shoot" data-touch="shoot">BẮN</button>
         <button class="touch-btn touch-jump" data-touch="jump">NHẢY</button>
-        <button class="touch-btn touch-interact" data-touch="interact">SỬA/E</button>
+          <button class="touch-btn touch-interact" data-touch="interact">TƯƠNG TÁC</button>
         <button class="touch-btn touch-upgrade" data-touch="upgrade">NÂNG</button>
         <button class="touch-btn touch-reload" data-touch="reload">NẠP</button>
         <button class="touch-btn touch-craft" data-touch="craft">CĂN CỨ</button>

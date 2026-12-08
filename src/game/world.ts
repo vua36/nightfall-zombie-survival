@@ -613,10 +613,10 @@ export class World {
         lampMat.emissiveIntensity = blink ? 3.2 : 0.45
         fillMat.color.setHex(0xff3838)
       } else if (ratio < 0.25) {
-        lampMat.color.setHex(0xf7b733)
-        lampMat.emissive.setHex(0xf59e0b)
-        lampMat.emissiveIntensity = 1.9
-        fillMat.color.setHex(0xf7b733)
+        lampMat.color.setHex(0xff4b59)
+        lampMat.emissive.setHex(0xff2635)
+        lampMat.emissiveIntensity = 2.6
+        fillMat.color.setHex(0xff4b59)
       } else {
         lampMat.color.setHex(0x42eb82)
         lampMat.emissive.setHex(0x28c76f)

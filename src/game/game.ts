@@ -1293,15 +1293,15 @@ export class Game {
       const t = this.run.base.turrets.find(item => item.id === this.nearbyTarget!.id)
       if (t) {
         if (!t.built) {
-          this.run.nearPrompt = `[E] Xây ${t.label} (${CONFIG.base.turretBuildWood} Gỗ · ${CONFIG.base.turretBuildMetal} Kim loại)`
+          this.run.nearPrompt = `[E] XÂY ${t.label} (${CONFIG.base.turretBuildWood} Gỗ · ${CONFIG.base.turretBuildMetal} Kim loại)`
         } else if (t.ammo <= 0) {
-          this.run.nearPrompt = `[E] NẠP ĐẠN KHẨN CẤP cho ${t.label} (HẾT ĐẠN!)` + (t.level < 3 ? ` · [U] Nâng cấp Cấp ${t.level + 1}` : '')
+          this.run.nearPrompt = `[E] NẠP ĐẠN cho ${t.label} (HẾT ĐẠN!)` + (t.level < 3 ? ` · [U] Nâng cấp Cấp ${t.level + 1}` : '')
         } else if (t.ammo < t.maxAmmo) {
-          this.run.nearPrompt = `[E] Nạp đầy ${t.label} (${t.ammo}/${t.maxAmmo})` + (t.level < 3 ? ` · [U] Nâng cấp Cấp ${t.level + 1}` : '')
+          this.run.nearPrompt = `[E] NẠP ĐẠN cho ${t.label} (${t.ammo}/${t.maxAmmo})` + (t.level < 3 ? ` · [U] Nâng cấp Cấp ${t.level + 1}` : '')
         } else if (t.level < 3) {
-          this.run.nearPrompt = `${t.label} đầy đạn (${t.ammo}/${t.maxAmmo}) · [U] Nâng cấp lên Cấp ${t.level + 1}`
+          this.run.nearPrompt = `ĐẦY ĐẠN · ${t.label} (${t.ammo}/${t.maxAmmo}) · [U] Nâng cấp lên Cấp ${t.level + 1}`
         } else {
-          this.run.nearPrompt = `${t.label} Cấp 3 TỐI ĐA (${t.ammo}/${t.maxAmmo} viên · ${t.kills} hạ gục)`
+          this.run.nearPrompt = `ĐẦY ĐẠN · ${t.label} Cấp 3 TỐI ĐA (${t.ammo}/${t.maxAmmo} viên · ${t.kills} hạ gục)`
         }
         return
       }
@@ -1344,7 +1344,7 @@ export class Game {
     // 4. Street Loot pickup
     for (const l of this.loot) {
       if (!l.taken && l.mesh.position.distanceTo(p) < 2.6) {
-        this.run.nearPrompt = `[E] Nhặt ${l.label}`
+        this.run.nearPrompt = `[E] NHẶT ĐỒ · ${l.label}`
         return
       }
     }
