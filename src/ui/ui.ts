@@ -136,8 +136,9 @@ export class Ui {
         b.emptyTurrets > 0
           ? `Tháp súng ${b.builtTurrets}/4 · ⚠ ${b.emptyTurrets} HẾT ĐẠN`
           : `Tháp súng ${b.builtTurrets}/4 · Đầy đạn`
-      baseEl.textContent = `${wallText} · ${turretText}${run.onWatchtower ? ' · THÁP CANH' : ''}`
-      baseEl.classList.toggle('is-alert', b.breachedCount > 0 || b.emptyTurrets > 0 || b.underAttackTimer > 0)
+      const openGates = b.walls.filter(w => w.isGate && w.open).length
+      baseEl.textContent = `${wallText} · ${turretText}${openGates ? ` · ⚠ ${openGates} CỔNG MỞ` : ''}${run.onWatchtower ? ' · THÁP CANH' : ''}`
+      baseEl.classList.toggle('is-alert', b.breachedCount > 0 || b.emptyTurrets > 0 || b.underAttackTimer > 0 || openGates > 0)
     }
 
     // Compass objective
@@ -440,6 +441,15 @@ export class Ui {
     else if (a === 'open-craft') this.actions.openCraft()
     else if (a === 'close-craft') this.actions.closeCraft()
     else if (a === 'skip-night') this.actions.skipToNight()
+    else if (a === 'toggle-hud') {
+      const panel = this.root.querySelector<HTMLElement>('.survival')
+      const collapsed = panel?.classList.toggle('is-collapsed') ?? false
+      const button = target.closest<HTMLButtonElement>('[data-action="toggle-hud"]')
+      if (button) {
+        button.textContent = collapsed ? '＋' : '−'
+        button.setAttribute('aria-label', collapsed ? 'Mở bảng trạng thái' : 'Thu bảng trạng thái')
+      }
+    }
     else if (a === 'settings') {
       this.returnTo = this.screen === 'pause' ? 'pause' : 'title'
       this.refreshSettings()
@@ -536,6 +546,7 @@ export class Ui {
         <div class="survival-top">
           <div><span class="hud-kicker">THỜI GIAN</span><b class="phase-tag" data-slot="phase">NGÀY 1 · NẮNG SÁNG</b></div>
           <strong class="hud-timer" data-slot="timer">5:00</strong>
+          <button class="hud-collapse" data-action="toggle-hud" aria-label="Thu bảng trạng thái">−</button>
         </div>
         <div class="hud-block base-block"><span class="hud-kicker">PHÒNG THỦ CĂN CỨ</span><div class="base-status">Tường/Cổng 100% · Tháp súng 1/4 · Đầy đạn</div></div>
         <div class="hud-block objective-block"><span class="hud-kicker">MỤC TIÊU</span><div class="compass">LINH KIỆN RADIO · 20m</div></div>

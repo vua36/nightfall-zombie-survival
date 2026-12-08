@@ -83,6 +83,7 @@ export type WallVisual = {
   collider: RAPIER.Collider | null
   lastLevel: number
   lastBreached: boolean
+  lastOpen: boolean
 }
 
 export type TurretVisual = {
@@ -406,6 +407,7 @@ export class World {
       collider,
       lastLevel: -1,
       lastBreached: false,
+      lastOpen: false,
     })
   }
 
@@ -542,15 +544,21 @@ export class World {
       const v = this.wallVisuals.get(w.id)
       if (!v) continue
 
-      if (v.lastLevel !== w.level || v.lastBreached !== w.breached) {
+      if (v.lastLevel !== w.level || v.lastBreached !== w.breached || v.lastOpen !== w.open) {
         v.lastLevel = w.level
         v.lastBreached = w.breached
+        v.lastOpen = w.open
         v.levelHolders[1].visible = !w.breached && w.level === 1
         v.levelHolders[2].visible = !w.breached && w.level === 2
         v.levelHolders[3].visible = !w.breached && w.level === 3
+        if (w.isGate) {
+          v.levelHolders[1].visible = !w.breached && !w.open && w.level === 1
+          v.levelHolders[2].visible = !w.breached && !w.open && w.level === 2
+          v.levelHolders[3].visible = !w.breached && !w.open && w.level === 3
+        }
         v.rubbleGroup.visible = w.breached
         if (v.gateHint) {
-          ;(v.gateHint.material as THREE.MeshBasicMaterial).color.setHex(w.breached ? 0xff3b3b : 0x52d68a)
+          ;(v.gateHint.material as THREE.MeshBasicMaterial).color.setHex(w.breached ? 0xff3b3b : w.open ? 0xf5b841 : 0x52d68a)
         }
       }
 

@@ -53,6 +53,7 @@ export type WallSegmentState = {
   hp: number
   maxHp: number
   breached: boolean
+  open: boolean
   x: number
   z: number
   rotY: number
@@ -207,16 +208,16 @@ export function createInitialBaseDefense(): BaseDefenseState {
   const t1 = turretStatsFor(1)
 
   const walls: WallSegmentState[] = [
-    { id: 'north-left', label: 'Tường Bắc-Tây', isGate: false, level: 1, hp: wHp, maxHp: wHp, breached: false, x: -5.6, z: -r, rotY: 0, width: 6.4 },
-    { id: 'north-gate', label: 'Cổng Bắc', isGate: true, level: 1, hp: gHp, maxHp: gHp, breached: false, x: 0, z: -r, rotY: 0, width: 4.8 },
-    { id: 'north-right', label: 'Tường Bắc-Đông', isGate: false, level: 1, hp: wHp, maxHp: wHp, breached: false, x: 5.6, z: -r, rotY: 0, width: 6.4 },
+    { id: 'north-left', label: 'Tường Bắc-Tây', isGate: false, level: 1, hp: wHp, maxHp: wHp, breached: false, open: false, x: -5.6, z: -r, rotY: 0, width: 6.4 },
+    { id: 'north-gate', label: 'Cổng Bắc', isGate: true, level: 1, hp: gHp, maxHp: gHp, breached: false, open: false, x: 0, z: -r, rotY: 0, width: 4.8 },
+    { id: 'north-right', label: 'Tường Bắc-Đông', isGate: false, level: 1, hp: wHp, maxHp: wHp, breached: false, open: false, x: 5.6, z: -r, rotY: 0, width: 6.4 },
 
-    { id: 'south-left', label: 'Tường Nam-Tây', isGate: false, level: 1, hp: wHp, maxHp: wHp, breached: false, x: -5.6, z: r, rotY: 0, width: 6.4 },
-    { id: 'south-gate', label: 'Cổng Nam', isGate: true, level: 1, hp: gHp, maxHp: gHp, breached: false, x: 0, z: r, rotY: 0, width: 4.8 },
-    { id: 'south-right', label: 'Tường Nam-Đông', isGate: false, level: 1, hp: wHp, maxHp: wHp, breached: false, x: 5.6, z: r, rotY: 0, width: 6.4 },
+    { id: 'south-left', label: 'Tường Nam-Tây', isGate: false, level: 1, hp: wHp, maxHp: wHp, breached: false, open: false, x: -5.6, z: r, rotY: 0, width: 6.4 },
+    { id: 'south-gate', label: 'Cổng Nam', isGate: true, level: 1, hp: gHp, maxHp: gHp, breached: false, open: false, x: 0, z: r, rotY: 0, width: 4.8 },
+    { id: 'south-right', label: 'Tường Nam-Đông', isGate: false, level: 1, hp: wHp, maxHp: wHp, breached: false, open: false, x: 5.6, z: r, rotY: 0, width: 6.4 },
 
-    { id: 'east-wall', label: 'Tường Đông', isGate: false, level: 1, hp: wHp, maxHp: wHp, breached: false, x: r, z: 0, rotY: Math.PI / 2, width: 17.6 },
-    { id: 'west-wall', label: 'Tường Tây', isGate: false, level: 1, hp: wHp, maxHp: wHp, breached: false, x: -r, z: 0, rotY: Math.PI / 2, width: 17.6 },
+    { id: 'east-wall', label: 'Tường Đông', isGate: false, level: 1, hp: wHp, maxHp: wHp, breached: false, open: false, x: r, z: 0, rotY: Math.PI / 2, width: 17.6 },
+    { id: 'west-wall', label: 'Tường Tây', isGate: false, level: 1, hp: wHp, maxHp: wHp, breached: false, open: false, x: -r, z: 0, rotY: Math.PI / 2, width: 17.6 },
   ]
 
   const turrets: TurretState[] = [
@@ -574,6 +575,15 @@ export function damageWallSegment(
   return { state: s, breachedNow: false }
 }
 
+/** Open or close a gate; an open gate lets zombies walk into the base. */
+export function toggleGate(s: RunState, wallId: WallSegmentId): { state: RunState; ok: boolean; message: string } {
+  const gate = s.base.walls.find(w => w.id === wallId)
+  if (!gate || !gate.isGate) return { state: s, ok: false, message: 'Đây không phải là cổng.' }
+  if (gate.breached) return { state: s, ok: false, message: `${gate.label} đang bị phá thủng, hãy sửa trước.` }
+  gate.open = !gate.open
+  return { state: s, ok: true, message: `${gate.label} đã ${gate.open ? 'MỞ — zombie có thể tràn vào!' : 'ĐÓNG — căn cứ đã được khóa!'}` }
+}
+
 /** Repair one perimeter wall or gate (costs 1 Wood, or emergency free patch if out of wood). */
 export function repairWallSegment(
   s: RunState,
@@ -594,6 +604,7 @@ export function repairWallSegment(
   }
   wall.hp = Math.min(wall.maxHp, wall.hp + heal)
   wall.breached = false
+  if (wall.isGate) wall.open = false
   recomputeBaseSummary(s.base)
   return {
     ok: true,
@@ -620,6 +631,7 @@ export function upgradeWallSegment(
   wall.maxHp = wallMaxHpFor(nextLv, wall.isGate)
   wall.hp = wall.maxHp
   wall.breached = false
+  if (wall.isGate) wall.open = false
   recomputeBaseSummary(s.base)
   return {
     ok: true,

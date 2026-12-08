@@ -290,6 +290,13 @@ button { font: inherit; color: inherit; }
 .phase-tag.is-night { color: #ff5b73; }
 .survival-top strong { font-size: 28px; line-height: 1; color: var(--cream); }
 .hud-timer { min-width: 64px; text-align: right; }
+.hud-collapse { width: 25px; height: 25px; padding: 0; border: 1px solid rgba(255,255,255,.2); border-radius: 6px; background: rgba(255,255,255,.08); color: var(--cream); font-size: 18px; line-height: 1; cursor: pointer; }
+.hud-collapse:hover { border-color: var(--amber); color: var(--amber); }
+.survival.is-collapsed { width: 188px; gap: 0; padding: 9px 11px; }
+.survival.is-collapsed > :not(.survival-top) { display: none; }
+.survival.is-collapsed .survival-top { border-bottom: 0; padding-bottom: 0; }
+.survival.is-collapsed .phase-tag { display: none; }
+.survival.is-collapsed .hud-kicker { margin: 0; }
 .hud-block { padding: 6px 8px; border-radius: 7px; background: rgba(8, 12, 20, .32); }
 .base-block { border-left: 3px solid var(--amber); }
 .objective-block { border-left: 3px solid var(--cyan); }
@@ -440,6 +447,7 @@ button { font: inherit; color: inherit; }
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
+  line-height: 1.35;
 }
 .base-status.is-alert {
   background: rgba(158, 28, 36, 0.72);

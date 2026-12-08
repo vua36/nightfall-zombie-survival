@@ -19,6 +19,7 @@ import {
   reloadTurret,
   repairWallSegment,
   tick,
+  toggleGate,
   upgradeTurret,
   upgradeWallSegment,
   useConsumable,
@@ -992,7 +993,7 @@ export class Game {
           let bestBreach = null as typeof this.run.base.walls[number] | null
           let bestBreachD = Infinity
           for (const w of this.run.base.walls) {
-            if (!w.breached) continue
+            if (!w.breached && !(w.isGate && w.open)) continue
             const d = Math.hypot(w.x - zp.x, w.z - zp.z)
             if (d < bestBreachD && d < 22) {
               bestBreachD = d
@@ -1007,7 +1008,7 @@ export class Game {
             let nearestWall = this.run.base.walls[0]
             let bestWDist = Infinity
             for (const w of this.run.base.walls) {
-              if (w.breached) continue
+              if (w.breached || (w.isGate && w.open)) continue
               const d = Math.hypot(w.x - zp.x, w.z - zp.z)
               // Gates slightly attract hordes first
               const score = w.isGate ? d * 0.85 : d
@@ -1163,7 +1164,7 @@ export class Game {
   }
 
   private hasBreachNear(x: number, z: number): boolean {
-    return this.run.base.walls.some(w => w.breached && Math.hypot(w.x - x, w.z - z) < 3.4)
+    return this.run.base.walls.some(w => (w.breached || (w.isGate && w.open)) && Math.hypot(w.x - x, w.z - z) < 3.4)
   }
 
   private spawnAcidShot(from: THREE.Vector3, target: THREE.Vector3): void {
@@ -1310,6 +1311,10 @@ export class Game {
     if (this.nearbyTarget?.kind === 'wall') {
       const w = this.run.base.walls.find(item => item.id === this.nearbyTarget!.id)
       if (w) {
+        if (w.isGate && !w.breached) {
+          this.run.nearPrompt = w.open ? `[E] Đóng ${w.label} · Cổng đang MỞ, zombie có thể vào!` : `[E] Mở ${w.label} · Giữ cổng ĐÓNG khi phòng thủ ban đêm`
+          return
+        }
         if (w.breached) {
           this.run.nearPrompt = `[E] DỰNG LẠI ${w.label} ĐANG BỊ THỦNG!`
           return
@@ -1399,6 +1404,8 @@ export class Game {
       if (t) {
         const res = !t.built ? buildTurret(this.run, t.id) : reloadTurret(this.run, t.id)
         this.run = res.state
+        this.nearbyTarget = null
+        this.run.nearPrompt = ''
         if (res.ok) this.player.triggerRepair()
         this.audio.play(res.ok ? 'craft' : 'ui')
         this.hooks.popup(res.message, this.project(p.clone().add(new THREE.Vector3(0, 1.9, 0))), res.ok ? 'score' : 'hurt')
@@ -1409,6 +1416,13 @@ export class Game {
     // 2. Wall / Gate Repair
     if (this.nearbyTarget?.kind === 'wall') {
       const w = this.run.base.walls.find(item => item.id === this.nearbyTarget!.id)
+      if (w?.isGate && !w.breached) {
+        const res = toggleGate(this.run, w.id)
+        this.run = res.state
+        this.audio.play('ui')
+        this.hooks.popup(res.message, this.project(p.clone().add(new THREE.Vector3(0, 1.9, 0))), res.ok ? 'score' : 'hurt')
+        return
+      }
       if (w && (w.breached || w.hp < w.maxHp)) {
         const res = repairWallSegment(this.run, w.id)
         this.run = res.state
@@ -1529,6 +1543,18 @@ export class Game {
       { pos: [-10.5, 0.08, 29.5], kind: 'metal', label: 'Thùng kim loại (+3 Kim loại)', ringColor: 0x9bb0c7 },
       { pos: [-23.5, 0.08, 28.5], kind: 'food', label: 'Lương khô trong kho (+Food)', ringColor: 0xe8a445 },
       { pos: [27.5, 0.08, 20.5], kind: 'water', label: 'Nước suối bên đường (+Water)', ringColor: 0x45b8e8 },
+      { pos: [-34.5, 0.08, -18.5], kind: 'ammo', label: 'Đạn trong xe tuần tra', ringColor: 0xffd252 },
+      { pos: [-34.5, 0.08, 18.5], kind: 'medkit', label: 'Túi y tế trong trạm gác', ringColor: 0xff526c },
+      { pos: [-29.5, 0.08, 31.5], kind: 'wood', label: 'Pallet gỗ ngoài kho (+3 Gỗ)', ringColor: 0xc28a52 },
+      { pos: [29.5, 0.08, 31.5], kind: 'metal', label: 'Thùng phụ tùng (+3 Kim loại)', ringColor: 0x9bb0c7 },
+      { pos: [34.5, 0.08, 18.5], kind: 'food', label: 'Thực phẩm cứu trợ (+Food)', ringColor: 0xe8a445 },
+      { pos: [34.5, 0.08, -18.5], kind: 'water', label: 'Can nước cứu trợ (+Water)', ringColor: 0x45b8e8 },
+      { pos: [29.5, 0.08, -31.5], kind: 'bandage', label: 'Băng gạc nhà dân', ringColor: 0xff94a8 },
+      { pos: [-29.5, 0.08, -31.5], kind: 'ammo', label: 'Hộp đạn mái hiên', ringColor: 0xffd252 },
+      { pos: [-12.5, 0.08, 18.5], kind: 'food', label: 'Đồ hộp trong hẻm (+Food)', ringColor: 0xe8a445 },
+      { pos: [12.5, 0.08, 18.5], kind: 'metal', label: 'Kim loại bên công trường (+3)', ringColor: 0x9bb0c7 },
+      { pos: [-12.5, 0.08, -18.5], kind: 'water', label: 'Nước trong cửa hàng (+Water)', ringColor: 0x45b8e8 },
+      { pos: [12.5, 0.08, -18.5], kind: 'wood', label: 'Gỗ đóng kiện bên đường (+3)', ringColor: 0xc28a52 },
     ]
 
     items.forEach((it, idx) => {
