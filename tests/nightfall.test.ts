@@ -2,11 +2,19 @@ import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import {
   applySurvivalDamage,
+  buildTurret,
   craftItem,
   createRun,
+  damageWallSegment,
+  evaluatePhaseWarnings,
+  reloadTurret,
+  repairWallSegment,
   tick,
+  upgradeTurret,
+  upgradeWallSegment,
   useConsumable,
 } from '../src/game/rules'
+import { CONFIG } from '../src/game/config'
 import { animateZombie, createZombieActor } from '../src/game/zombies'
 
 describe('NIGHTFALL survival rules', () => {
@@ -100,5 +108,78 @@ describe('NIGHTFALL 3D zombie archetypes', () => {
     walker.crawling = true
     for (let i = 0; i < 30; i++) animateZombie(walker, 1 / 60, true, true)
     expect(walker.rig.rotation.x).toBeLessThan(-0.5)
+  })
+})
+
+describe('NIGHTFALL 5:00/2:30 cycle, distinct transition alerts & base defense', () => {
+  it('uses 300s (5:00) daytime and 150s (2:30) nighttime with distinct end-of-day vs end-of-night warnings', () => {
+    expect(CONFIG.run.daySeconds).toBe(300)
+    expect(CONFIG.run.nightSeconds).toBe(150)
+
+    const run = createRun(0)
+    expect(run.phaseOfDay).toBe('day')
+    expect(run.phaseTimeLeft).toBe(300)
+
+    // Distinct end-of-day warnings (30s and 10s)
+    run.phaseTimeLeft = 29
+    const day30 = evaluatePhaseWarnings(run)
+    expect(day30.banner).toContain('HOÀNG HÔN')
+    expect(day30.kind).toBe('day-warn')
+
+    run.phaseTimeLeft = 9
+    const day10 = evaluatePhaseWarnings(run)
+    expect(day10.banner).toContain('BÓNG ĐÊM')
+    expect(day10.urgent).toBe(true)
+
+    // Distinct end-of-night warnings (30s and 10s)
+    run.phaseOfDay = 'night'
+    run.phaseTimeLeft = 29
+    const night30 = evaluatePhaseWarnings(run)
+    expect(night30.banner).toContain('BÌNH MINH')
+    expect(night30.kind).toBe('night-warn')
+    expect(night30.banner).not.toBe(day30.banner)
+
+    run.phaseTimeLeft = 9
+    const night10 = evaluatePhaseWarnings(run)
+    expect(night10.banner).toContain('MẶT TRỜI')
+    expect(night10.urgent).toBe(true)
+  })
+
+  it('supports breaching, repairing and upgrading fortress walls/gates and building/reloading/upgrading auto-turrets', () => {
+    let s = createRun(0)
+    s.wood = 20
+    s.metal = 20
+
+    // Zombies damage & breach North Gate -> player repairs & upgrades to Lv2
+    const dmg = damageWallSegment(s, 'north-gate', 500)
+    expect(dmg.breachedNow).toBe(true)
+    expect(dmg.state.base.breachedCount).toBe(1)
+
+    const rep = repairWallSegment(dmg.state, 'north-gate')
+    expect(rep.ok).toBe(true)
+    expect(rep.state.base.breachedCount).toBe(0)
+
+    const upgW = upgradeWallSegment(rep.state, 'north-gate')
+    expect(upgW.ok).toBe(true)
+    const gate = upgW.state.base.walls.find(w => w.id === 'north-gate')!
+    expect(gate.level).toBe(2)
+    expect(gate.maxHp).toBe(CONFIG.base.gateHpLvl2)
+
+    // Build 2nd auto-turret, drain ammo, reload, and upgrade to Lv2
+    const built = buildTurret(upgW.state, 'sw')
+    expect(built.ok).toBe(true)
+    expect(built.state.base.builtTurrets).toBe(2)
+
+    const sw = built.state.base.turrets.find(t => t.id === 'sw')!
+    sw.ammo = 0
+    const rel = reloadTurret(built.state, 'sw')
+    expect(rel.ok).toBe(true)
+    expect(sw.ammo).toBe(sw.maxAmmo)
+    expect(sw.needsReload).toBe(false)
+
+    const upgT = upgradeTurret(rel.state, 'sw')
+    expect(upgT.ok).toBe(true)
+    expect(sw.level).toBe(2)
+    expect(sw.maxAmmo).toBe(CONFIG.base.turretLvl2Ammo)
   })
 })

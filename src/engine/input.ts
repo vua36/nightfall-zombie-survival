@@ -4,7 +4,7 @@
  */
 export type Action =
   | 'jump' | 'sprint' | 'dash' | 'pause' | 'confirm' | 'back'
-  | 'interact' | 'shoot' | 'aim' | 'reload' | 'craft' | 'inventory'
+  | 'interact' | 'upgrade' | 'shoot' | 'aim' | 'reload' | 'craft' | 'inventory'
   | 'crouch' | 'flashlight' | 'molotov' | 'heal' | 'silencer'
   | 'weapon1' | 'weapon2' | 'weapon3' | 'weapon4'
 
@@ -18,6 +18,7 @@ const KEY_BINDINGS: Record<Action, string[]> = {
   confirm: ['Enter', 'NumpadEnter'],
   back: [],
   interact: ['KeyE'],
+  upgrade: ['KeyU'],
   shoot: ['KeyK'],
   aim: ['KeyV'],
   reload: ['KeyR'],
@@ -49,6 +50,7 @@ const PAD_BINDINGS: Record<Action, number[]> = {
   confirm: [0],
   back: [1],
   interact: [3],
+  upgrade: [],
   shoot: [7],
   aim: [6],
   reload: [2],

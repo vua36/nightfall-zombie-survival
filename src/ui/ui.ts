@@ -99,7 +99,7 @@ export class Ui {
     const phasePill = this.root.querySelector<HTMLElement>('.phase-tag')
     if (phasePill) {
       phasePill.classList.toggle('is-night', isNight)
-      const wx = run.powerOutage ? 'MẤT ĐIỆN · BÃO' : run.weather === 'storm' ? 'BÃO SẤM' : run.weather === 'rain' ? 'MƯA PHÙN' : 'QUANG ĐÃNG'
+      const wx = run.powerOutage ? 'MẤT ĐIỆN · BÃO' : run.weather === 'storm' ? 'BÃO SẤM' : run.weather === 'rain' ? 'MƯA ĐÊM' : 'NẮNG SÁNG'
       phasePill.textContent = `${isNight ? 'ĐÊM ' + run.night : 'NGÀY ' + run.night} · ${wx}`
     }
 
@@ -121,6 +121,24 @@ export class Ui {
     this.slot('metal', `${run.metal}`)
     this.slot('radio', `${run.radioParts}/${run.radioPartsNeeded}`)
     this.slot('score', `${run.score}`)
+
+    // Base defense summary (Walls/Gates integrity & Auto-Turrets ammo status)
+    const baseEl = this.root.querySelector<HTMLElement>('.base-status')
+    if (baseEl) {
+      const b = run.base
+      const wallText =
+        b.breachedCount > 0
+          ? `THỦNG ${b.breachedCount} TƯỜNG/CỔNG!`
+          : b.alertWallLabel
+            ? b.alertWallLabel
+            : `Tường/Cổng ${b.integrityPct}%`
+      const turretText =
+        b.emptyTurrets > 0
+          ? `Tháp súng ${b.builtTurrets}/4 · ⚠ ${b.emptyTurrets} HẾT ĐẠN`
+          : `Tháp súng ${b.builtTurrets}/4 · Đầy đạn`
+      baseEl.textContent = `${wallText} · ${turretText}${run.onWatchtower ? ' · THÁP CANH' : ''}`
+      baseEl.classList.toggle('is-alert', b.breachedCount > 0 || b.emptyTurrets > 0 || b.underAttackTimer > 0)
+    }
 
     // Compass objective
     const c = this.root.querySelector<HTMLElement>('.compass')
@@ -173,13 +191,13 @@ export class Ui {
       const b = this.root.querySelector<HTMLElement>('.banner')
       if (b) {
         b.textContent = run.eventBanner
+        b.dataset.kind = run.bannerKind ?? 'phase'
         b.classList.remove('show')
         void b.offsetWidth
         b.classList.add('show')
       }
     }
 
-    if (this.screen === 'craft') this.renderCraftPanel(run)
   }
 
   popup(text: string, at: { x: number; y: number }, kind: 'score' | 'hurt'): void {
@@ -204,9 +222,9 @@ export class Ui {
     const el = this.root.querySelector<HTMLElement>('.hint')
     if (!el) return
     const map: Record<string, string> = {
-      move: 'WASD để di chuyển · Shift chạy nước rút · C cúi ẩn nấp',
-      look: 'Di chuột ngắm · Chuột phải ADS · Chuột trái bắn/chém · Tab/B mở Chế tạo',
-      jump: 'Space để nhảy · E nhặt đồ/ẩn nấp · Tìm 3 Linh kiện Radio hoặc sống sót qua 3 Đêm!',
+      move: 'Ban ngày (5:00): WASD ra phố lụm Gỗ/Thép/Đạn · Leo cầu thang giữa căn cứ lên Tháp canh',
+      look: 'Chuột ngắm/bắn · [E] Sửa tường/Xây & Nạp đạn Tháp súng · [U] Nâng cấp · [B] Bảng Căn cứ',
+      jump: 'Space nhảy · Ban đêm (2:30) đứng trên Tháp canh bắn xuống, chạy sửa cổng & nạp đạn tháp súng!',
     }
     const text = hint ? map[hint] ?? '' : ''
     el.textContent = text
@@ -310,6 +328,18 @@ export class Ui {
     this.slot('inv-water', `${run.water}`)
     this.slot('inv-bandage', `${run.bandages}`)
     this.slot('inv-medkit', `${run.medkits}`)
+
+    const baseSummary = this.root.querySelector<HTMLElement>('[data-slot="base-turret-summary"]')
+    if (baseSummary) {
+      const turretPills = run.base.turrets
+        .map(t => {
+          if (!t.built) return `<span class="t-pill t-unbuilt">${t.label}: Chưa xây</span>`
+          if (t.ammo <= 0) return `<span class="t-pill t-empty">${t.label} (Lv${t.level}): HẾT ĐẠN!</span>`
+          return `<span class="t-pill t-ready">${t.label} (Lv${t.level}): ${t.ammo}/${t.maxAmmo}</span>`
+        })
+        .join('')
+      baseSummary.innerHTML = `<span class="t-pill">Tường & Cổng: <b>${run.base.integrityPct}%</b></span>${turretPills}`
+    }
 
     const list = this.root.querySelector<HTMLElement>('.craft-list')
     if (!list) return
@@ -473,7 +503,7 @@ export class Ui {
             <div class="logo-sub">ZOMBIE NIGHT SURVIVAL · 3D</div>
           </div>
         </div>
-        <p class="tagline">Ban ngày tìm nhu yếu phẩm, chế tạo vũ khí và rào chắn. Ban đêm sống sót trước bầy zombie trong cơn mưa bão.</p>
+        <p class="tagline">Ban ngày (5:00) nắng sáng ra phố lụm đồ, xây & nâng cấp căn cứ và Tháp súng tự động. Ban đêm (2:30) đứng trên Tháp canh bắn đàn zombie ập đến, canh sửa tường/cổng và nạp đạn cho Tháp súng!</p>
         <div class="playstyle-grid">${playstyleCards}</div>
         <nav class="menu">
           <button class="btn btn-primary" data-action="play"><span>BẮT ĐẦU SINH TỒN</span></button>
@@ -482,7 +512,7 @@ export class Ui {
             <button class="btn btn-small" data-action="settings"><span>CÀI ĐẶT</span></button>
           </div>
         </nav>
-        <small class="controls-legend">WASD di chuyển · Shift chạy · C cúi · Space nhảy · Chuột ngắm/bắn/ADS · 1-4 vũ khí · R nạp đạn · E nhặt/ẩn nấp · F đèn pin · G Molotov · H hồi máu · X giảm thanh · Tab/B Chế tạo</small>
+        <small class="controls-legend">WASD di chuyển · Shift chạy · Space nhảy · Chuột ngắm/bắn · 1-4 vũ khí · R nạp đạn · E Nhặt/Sửa tường/Xây & Nạp đạn Tháp súng · U Nâng cấp · B Bảng Căn cứ · F Đèn · G Molotov · H Hồi máu</small>
       </div>
     </section>
 
@@ -496,9 +526,10 @@ export class Ui {
 
       <div class="hud-panel survival">
         <div class="survival-top">
-          <b class="phase-tag" data-slot="phase">NGÀY 1 · MƯA PHÙN</b>
-          <strong data-slot="timer">1:30</strong>
+          <b class="phase-tag" data-slot="phase">NGÀY 1 · NẮNG SÁNG</b>
+          <strong data-slot="timer">5:00</strong>
         </div>
+        <div class="base-status">Tường/Cổng 100% · Tháp súng 1/4 · Đầy đạn</div>
         <div class="compass">LINH KIỆN RADIO · 20m</div>
         <div class="stat"><label>MÁU</label><i><em data-bar="health"></em></i></div>
         <div class="stat stat-hunger"><label>ĐÓI</label><i><em data-bar="hunger"></em></i></div>
@@ -513,7 +544,7 @@ export class Ui {
       </div>
 
       <div class="hud-actions-top">
-        <button class="hud-pill" data-action="open-craft">TÚI ĐỒ & CHẾ TẠO [B]</button>
+        <button class="hud-pill" data-action="open-craft">CĂN CỨ & CHẾ TẠO [B]</button>
         <button class="hud-pill hud-pill-night" data-action="skip-night">VÀO ĐÊM NGAY</button>
         <button class="hud-pause" data-action="pause" aria-label="Tạm dừng">Ⅱ</button>
       </div>
@@ -536,9 +567,10 @@ export class Ui {
         <div class="touch-stick"><i></i></div>
         <button class="touch-btn touch-shoot" data-touch="shoot">BẮN</button>
         <button class="touch-btn touch-jump" data-touch="jump">NHẢY</button>
-        <button class="touch-btn touch-interact" data-touch="interact">NHẶT</button>
+        <button class="touch-btn touch-interact" data-touch="interact">SỬA/E</button>
+        <button class="touch-btn touch-upgrade" data-touch="upgrade">NÂNG</button>
         <button class="touch-btn touch-reload" data-touch="reload">NẠP</button>
-        <button class="touch-btn touch-craft" data-touch="craft">CRAFT</button>
+        <button class="touch-btn touch-craft" data-touch="craft">CĂN CỨ</button>
         <button class="touch-btn touch-flash" data-touch="flashlight">ĐÈN</button>
         <button class="touch-btn touch-molotov" data-touch="molotov">BOM</button>
       </div>
@@ -546,7 +578,8 @@ export class Ui {
 
     <section class="screen screen-modal" data-screen="craft">
       <div class="modal modal-wide">
-        <h2 class="modal-title">TÚI ĐỒ & BÀN CHẾ TẠO</h2>
+        <h2 class="modal-title">PHÒNG THỦ CĂN CỨ & CHẾ TẠO</h2>
+        <div class="base-turret-summary" data-slot="base-turret-summary"></div>
         <div class="inv-bar">
           <span>Gỗ: <b data-slot="inv-wood">4</b></span>
           <span>Kim loại: <b data-slot="inv-metal">4</b></span>

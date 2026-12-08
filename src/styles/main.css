@@ -398,7 +398,57 @@ button { font: inherit; color: inherit; }
   text-shadow: 0 4px 16px rgba(0, 0, 0, 0.9);
   opacity: 0;
 }
-.banner.show { animation: bannerShow 3.4s ease both; }
+.banner[data-kind='day-warn'] {
+  background: rgba(120, 44, 14, 0.92);
+  border-color: #ff9c42;
+  color: #ffe2b0;
+}
+.banner[data-kind='night-warn'] {
+  background: rgba(18, 78, 102, 0.92);
+  border-color: #68e1ff;
+  color: #e6fbff;
+}
+.banner[data-kind='defense'] {
+  background: rgba(145, 18, 28, 0.94);
+  border-color: #ff5464;
+  color: #fff0f2;
+}
+.banner.show { animation: bannerShow 4.2s ease both; }
+
+.base-status {
+  margin: 4px 0 3px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(40, 88, 64, 0.48);
+  border: 1px solid rgba(90, 214, 146, 0.45);
+  color: #c9ffe0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.base-status.is-alert {
+  background: rgba(158, 28, 36, 0.72);
+  border-color: #ff5c6c;
+  color: #fff2f4;
+}
+.base-turret-summary {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.t-pill {
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--cream);
+}
+.t-ready { background: rgba(34, 96, 62, 0.55); border: 1px solid rgba(82, 224, 136, 0.5); color: #d1ffe2; }
+.t-empty { background: rgba(164, 24, 34, 0.75); border: 1px solid #ff5e6c; color: #fff; }
+.t-unbuilt { background: rgba(120, 92, 30, 0.42); border: 1px solid rgba(245, 184, 65, 0.4); color: #ffe5ad; }
 
 .popups { position: absolute; inset: 0; overflow: hidden; }
 .popup {
@@ -564,6 +614,7 @@ body.has-touch .weapon-slots { justify-content: center; }
 .touch-shoot { right: calc(20px + var(--safe-r)); bottom: calc(24px + var(--safe-b)); width: 70px; height: 70px; background: rgba(201, 45, 66, 0.86); border-color: #ff8c9b; font-size: 13px; }
 .touch-jump { right: calc(100px + var(--safe-r)); bottom: calc(20px + var(--safe-b)); width: 52px; height: 52px; }
 .touch-interact { right: calc(100px + var(--safe-r)); bottom: calc(84px + var(--safe-b)); width: 52px; height: 52px; border-color: var(--amber); }
+.touch-upgrade { right: calc(100px + var(--safe-r)); bottom: calc(144px + var(--safe-b)); width: 48px; height: 48px; border-color: #63d494; font-size: 10px; }
 .touch-reload { right: calc(28px + var(--safe-r)); bottom: calc(106px + var(--safe-b)); width: 50px; height: 50px; }
 .touch-craft { left: calc(16px + var(--safe-l)); bottom: calc(16px + var(--safe-b)); width: 52px; height: 52px; }
 .touch-flash { right: calc(162px + var(--safe-r)); bottom: calc(28px + var(--safe-b)); width: 46px; height: 46px; }
