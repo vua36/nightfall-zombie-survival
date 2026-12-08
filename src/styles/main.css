@@ -43,6 +43,7 @@
 html, body {
   margin: 0;
   height: 100%;
+  min-height: 100dvh;
   overflow: hidden;
   background: var(--bg);
   color: var(--cream);
@@ -51,11 +52,14 @@ html, body {
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
+  overscroll-behavior: none;
 }
-#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
-#ui { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+#game { position: fixed; inset: 0; width: 100%; height: 100dvh; display: block; z-index: 1; }
+#ui { position: fixed; inset: 0; width: 100%; height: 100dvh; pointer-events: none; z-index: 10; }
 button { font: inherit; color: inherit; }
 .is-hidden { display: none !important; }
+
+.rotate-device { display: none; }
 
 /* Screens */
 .screen {
@@ -645,4 +649,42 @@ body.has-touch .weapon-slots { justify-content: center; }
   body:not(.has-touch) .weapon { transform: scale(0.78); transform-origin: bottom right; right: 8px; bottom: 8px; }
   .hud-actions-top { top: 8px; right: 8px; gap: 4px; transform: scale(0.82); transform-origin: top right; }
   .controls-legend { display: none; }
+}
+
+/* Touch phones are intentionally landscape-only; desktop/tablet portrait remains usable for preview. */
+@media (orientation: portrait) and (pointer: coarse) {
+  .rotate-device {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: calc(24px + var(--safe-t)) calc(20px + var(--safe-r)) calc(24px + var(--safe-b)) calc(20px + var(--safe-l));
+    background: radial-gradient(circle at 50% 42%, #1c1320 0%, #080a10 72%);
+    pointer-events: auto;
+    text-align: center;
+  }
+  .rotate-device-card {
+    width: min(88vw, 360px);
+    padding: 28px 22px;
+    border: 1px solid rgba(245, 158, 69, .58);
+    border-radius: 16px;
+    background: rgba(15, 19, 30, .96);
+    box-shadow: 0 18px 55px rgba(0,0,0,.55);
+  }
+  .rotate-device-icon {
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 52px;
+    margin: 0 auto 18px;
+    border: 3px solid var(--amber);
+    border-radius: 8px;
+    color: var(--amber);
+    font-size: 36px;
+    line-height: 1;
+    transform: rotate(-90deg);
+  }
+  .rotate-device-card strong { display: block; color: var(--cream); font-size: 18px; letter-spacing: .08em; }
+  .rotate-device-card span { display: block; margin-top: 10px; color: var(--muted); font-size: 13px; line-height: 1.45; }
 }

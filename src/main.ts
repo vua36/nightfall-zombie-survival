@@ -40,6 +40,8 @@ async function boot(): Promise<void> {
 
   const startRun = (tutorial: boolean, style?: Playstyle) => {
     if (!game) return
+    const orientation = screen.orientation as ScreenOrientation & { lock?: (orientation: string) => Promise<void> }
+    if (orientation?.lock) void orientation.lock('landscape').catch(() => {})
     audio.unlock()
     audio.startMusic()
     game.start(tutorial, style ?? ui.selectedPlaystyle)

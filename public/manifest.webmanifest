@@ -1,0 +1,20 @@
+{
+  "name": "NIGHTFALL: Zombie Night Survival",
+  "short_name": "NIGHTFALL",
+  "description": "3D zombie night survival and base defense.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0e16",
+  "theme_color": "#0b0e16",
+  "icons": [
+    {
+      "src": "./nightfall-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

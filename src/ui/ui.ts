@@ -485,6 +485,14 @@ export class Ui {
       .join('')
 
     return `
+    <div class="rotate-device" role="status" aria-live="polite">
+      <div class="rotate-device-card">
+        <div class="rotate-device-icon">↻</div>
+        <strong>XOAY NGANG ĐIỆN THOẠI</strong>
+        <span>NIGHTFALL chỉ hỗ trợ chơi ở chế độ màn hình ngang.</span>
+      </div>
+    </div>
+
     <section class="screen screen-boot is-active" data-screen="boot">
       <img class="boot-icon" src="./nightfall-icon.png" alt="NIGHTFALL" width="96" height="96" />
       <div class="boot-logo">NIGHTFALL</div>
