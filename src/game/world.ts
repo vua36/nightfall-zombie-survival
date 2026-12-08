@@ -424,7 +424,7 @@ export class World {
 
     // Solid Rapier collider: closed gates also block the survivor; open/breached gates are passable.
     let collider: RAPIER.Collider | null = null
-    if (!w.isGate || (!w.open && !w.breached)) {
+    if (!w.breached && (!w.isGate || !w.open)) {
       const sizeX = Math.abs(Math.cos(w.rotY)) > 0.5 ? w.width : 0.72
       const sizeZ = Math.abs(Math.cos(w.rotY)) > 0.5 ? 0.72 : w.width
       const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), w.rotY)
@@ -627,18 +627,18 @@ export class World {
         }
       }
 
+      const shouldBlock = !w.breached && (!w.isGate || !w.open)
+      if (shouldBlock !== Boolean(v.collider)) {
+        if (v.collider) this.physics.world.removeCollider(v.collider, true)
+        v.collider = shouldBlock
+          ? this.physics.addStaticBox(
+              new THREE.Vector3(w.x, 1.4, w.z),
+              new THREE.Vector3(Math.abs(Math.cos(w.rotY)) > 0.5 ? w.width : 0.72, 2.8, Math.abs(Math.cos(w.rotY)) > 0.5 ? 0.72 : w.width),
+              new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), w.rotY),
+            )
+          : null
+      }
       if (w.isGate) {
-        const shouldBlock = !w.open && !w.breached
-        if (shouldBlock !== Boolean(v.collider)) {
-          if (v.collider) this.physics.world.removeCollider(v.collider, true)
-          v.collider = shouldBlock
-            ? this.physics.addStaticBox(
-                new THREE.Vector3(w.x, 1.4, w.z),
-                new THREE.Vector3(Math.abs(Math.cos(w.rotY)) > 0.5 ? w.width : 0.72, 2.8, Math.abs(Math.cos(w.rotY)) > 0.5 ? 0.72 : w.width),
-                new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), w.rotY),
-              )
-            : null
-        }
         const target = w.breached || !w.open ? 0 : 1
         v.gateProgress += (target - v.gateProgress) * Math.min(1, dt * 5.5)
         const eased = v.gateProgress * v.gateProgress * (3 - 2 * v.gateProgress)
@@ -766,6 +766,11 @@ export class World {
   }
 
   spawnMolotovPool(pos: THREE.Vector3): void {
+    while (this.firePatches.length >= 3) {
+      const oldest = this.firePatches.shift()!
+      oldest.mesh.removeFromParent()
+      disposeObjectResources(oldest.mesh)
+    }
     const g = new THREE.Group()
     g.position.set(pos.x, 0.05, pos.z)
     const glowMat = new THREE.MeshBasicMaterial({
@@ -841,7 +846,10 @@ export class World {
     this.barricades.length = 0
     for (const t of this.traps) t.mesh.removeFromParent()
     this.traps.length = 0
-    for (const f of this.firePatches) f.mesh.removeFromParent()
+    for (const f of this.firePatches) {
+      f.mesh.removeFromParent()
+      disposeObjectResources(f.mesh)
+    }
     this.firePatches.length = 0
   }
 
@@ -1001,6 +1009,7 @@ export class World {
       }
       if (f.life <= 0) {
         f.mesh.removeFromParent()
+        disposeObjectResources(f.mesh)
         this.firePatches.splice(i, 1)
       }
     }
@@ -1072,7 +1081,8 @@ export class World {
     opts: { targetHeight?: number; targetMaxDim?: number; rotY?: number; collider?: THREE.Vector3 },
   ): void {
     if (opts.collider) {
-      this.physics.addStaticBox(new THREE.Vector3(pos.x, opts.collider.y / 2, pos.z), opts.collider)
+      const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), opts.rotY ?? 0)
+      this.physics.addStaticBox(new THREE.Vector3(pos.x, opts.collider.y / 2, pos.z), opts.collider, rotation)
     }
     if (!isBrowserRuntime()) return
     void loadStaticModel(url, {
@@ -1523,4 +1533,19 @@ function tintGroup(root: THREE.Object3D, hex: number): void {
       }
     }
   })
+}
+
+function disposeObjectResources(root: THREE.Object3D): void {
+  const geometries = new Set<THREE.BufferGeometry>()
+  const materials = new Set<THREE.Material>()
+  root.traverse(obj => {
+    const mesh = obj as THREE.Mesh
+    if (!mesh.isMesh) return
+    geometries.add(mesh.geometry)
+    for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      if (material) materials.add(material)
+    }
+  })
+  for (const geometry of geometries) geometry.dispose()
+  for (const material of materials) material.dispose()
 }

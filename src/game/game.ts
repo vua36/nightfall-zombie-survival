@@ -64,6 +64,8 @@ type NearbyBaseTarget =
   | { kind: 'turret'; id: TurretSlotId; dist: number }
   | { kind: 'wall'; id: WallSegmentId; dist: number }
 
+const ZOMBIE_COLLISION_SHAPE = new RAPIER.Capsule(0.46, 0.28)
+
 const LOOT_MODEL_MAP: Record<LootKind, { url: string; height: number }> = {
   food: { url: MODEL_URLS.lootFood, height: 0.48 },
   water: { url: MODEL_URLS.lootWater, height: 0.56 },
@@ -1096,12 +1098,24 @@ export class Game {
           if (!blocked && !(z.kind === 'spitter' && horizDist < 9.5)) {
             const nextX = THREE.MathUtils.clamp(zp.x + dir.x * moveDist, -49, 49)
             const nextZ = THREE.MathUtils.clamp(zp.z + dir.z * moveDist, -49, 49)
-            // Prevent outside zombies from clipping through intact walls/gates
-            const wouldEnter = !zombieInsideBase && Math.abs(nextX) < r + 0.35 && Math.abs(nextZ) < r + 0.35
-            if (!wouldEnter || this.hasBreachNear(nextX, nextZ)) {
-              zp.x = nextX
-              zp.z = nextZ
-            }
+            const delta = new THREE.Vector3(nextX - zp.x, 0, nextZ - zp.z)
+            const hit = this.physics.world.castShape(
+              new THREE.Vector3(zp.x, 0.82, zp.z),
+              { x: 0, y: 0, z: 0, w: 1 },
+              delta,
+              ZOMBIE_COLLISION_SHAPE,
+              0.02,
+              1,
+              true,
+              undefined,
+              undefined,
+              undefined,
+              undefined,
+              collider => collider.parent() === null,
+            )
+            const safeFraction = hit ? Math.max(0, hit.time_of_impact - 0.025) : 1
+            zp.x += delta.x * safeFraction
+            zp.z += delta.z * safeFraction
           }
           z.root.rotation.y = Math.atan2(-dir.x, -dir.z)
         }
@@ -1166,10 +1180,6 @@ export class Game {
         this.acid.splice(i, 1)
       }
     }
-  }
-
-  private hasBreachNear(x: number, z: number): boolean {
-    return this.run.base.walls.some(w => (w.breached || (w.isGate && w.open)) && Math.hypot(w.x - x, w.z - z) < 3.4)
   }
 
   private spawnAcidShot(from: THREE.Vector3, target: THREE.Vector3): void {
@@ -1277,7 +1287,7 @@ export class Game {
       const clampedX = isNS ? THREE.MathUtils.clamp(p.x, w.x - w.width / 2, w.x + w.width / 2) : w.x
       const clampedZ = isNS ? w.z : THREE.MathUtils.clamp(p.z, w.z - w.width / 2, w.z + w.width / 2)
       const d = Math.hypot(clampedX - p.x, clampedZ - p.z)
-      if (d < 2.8 && (!best || d < best.dist - 0.35)) {
+      if (d < 2.8 && (!best || w.isGate || d < best.dist - 0.35)) {
         best = { kind: 'wall', id: w.id, dist: d }
       }
     }

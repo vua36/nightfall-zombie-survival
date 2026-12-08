@@ -17,6 +17,8 @@ async function boot(): Promise<void> {
   const i18n = new I18n(resolveLocale(save.data.locale, navigator.languages))
   const input = new Input(canvas)
   const audio = new Audio()
+  window.addEventListener('pointerdown', () => audio.unlock(), { passive: true })
+  window.addEventListener('keydown', () => audio.unlock())
 
   // Managed Online Leaderboard client (guest mode, boardId: night-survival-v1, rulesVersion: v1).
   // All calls run non-blockingly with automatic graceful fallback to local saved scores.

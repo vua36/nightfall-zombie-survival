@@ -59,6 +59,8 @@ export class Audio {
           this.musicOn = false
           this.startMusic()
         }
+      }).catch(() => {
+        // Backgrounded mobile tabs may reject resume; the next user gesture retries.
       })
     }
     if (!this.preloaded) {
@@ -172,7 +174,10 @@ export class Audio {
   }
 
   play(name: Sfx, opts: { volume?: number; pan?: number } = {}): void {
-    if (this.ctx.state !== 'running') return
+    if (this.ctx.state !== 'running') {
+      if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => {})
+      return
+    }
     const volume = opts.volume ?? 1
     const pan = opts.pan ?? 0
 

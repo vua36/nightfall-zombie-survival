@@ -1,5 +1,4 @@
 import * as THREE from 'three'
-import { MODEL_URLS, isBrowserRuntime, loadStaticModel } from './assets3d'
 import type { WallSegmentId } from './rules'
 
 export type ZombieKind = 'walker' | 'runner' | 'tank' | 'spitter'
@@ -41,25 +40,97 @@ export type AcidProjectile = {
   life: number
 }
 
-const ZOMBIE_MODEL_MAP: Record<ZombieKind, { url: string; height: number }> = {
-  walker: { url: MODEL_URLS.zombieWalker, height: 1.78 },
-  runner: { url: MODEL_URLS.zombieRunner, height: 1.72 },
-  tank: { url: MODEL_URLS.zombieTank, height: 2.32 },
-  spitter: { url: MODEL_URLS.zombieSpitter, height: 1.84 },
+const ZOMBIE_MODEL_MAP: Record<ZombieKind, { height: number }> = {
+  walker: { height: 1.78 },
+  runner: { height: 1.72 },
+  tank: { height: 2.12 },
+  spitter: { height: 1.84 },
+}
+
+const zombieMaterials = {
+  skin: new THREE.MeshStandardMaterial({ color: '#646b60', roughness: 0.94 }),
+  darkSkin: new THREE.MeshStandardMaterial({ color: '#3e4740', roughness: 1 }),
+  cloth: new THREE.MeshStandardMaterial({ color: '#343a38', roughness: 0.98 }),
+  tornCloth: new THREE.MeshStandardMaterial({ color: '#59604f', roughness: 1 }),
+  wound: new THREE.MeshStandardMaterial({ color: '#492c2b', roughness: 1 }),
+  bone: new THREE.MeshStandardMaterial({ color: '#b3a88a', roughness: 0.9 }),
+  eye: new THREE.MeshStandardMaterial({ color: '#ff4659', emissive: '#ff152d', emissiveIntensity: 2.1, roughness: 0.35 }),
+  acid: new THREE.MeshStandardMaterial({ color: '#9dce48', emissive: '#51951d', emissiveIntensity: 1.15, roughness: 0.8 }),
+}
+const zombieGeometry = {
+  torso: new THREE.CapsuleGeometry(0.25, 0.48, 5, 8),
+  chest: new THREE.SphereGeometry(0.29, 12, 10),
+  head: new THREE.SphereGeometry(0.205, 14, 12),
+  jaw: new THREE.BoxGeometry(0.24, 0.09, 0.19),
+  neck: new THREE.CylinderGeometry(0.09, 0.12, 0.17, 8),
+  limb: new THREE.CapsuleGeometry(0.105, 0.34, 4, 7),
+  bigLimb: new THREE.CapsuleGeometry(0.14, 0.42, 4, 7),
+  hand: new THREE.SphereGeometry(0.105, 8, 7),
+  foot: new THREE.BoxGeometry(0.19, 0.11, 0.31),
+  eye: new THREE.SphereGeometry(0.032, 8, 6),
+  tooth: new THREE.ConeGeometry(0.025, 0.075, 5),
+  wound: new THREE.SphereGeometry(0.105, 8, 6),
+  detail: new THREE.SphereGeometry(0.12, 8, 7),
+}
+
+function bodyPart(parent: THREE.Object3D, geometry: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number): THREE.Mesh {
+  const mesh = new THREE.Mesh(geometry, material)
+  mesh.position.set(x, y, z)
+  mesh.castShadow = true
+  mesh.receiveShadow = true
+  parent.add(mesh)
+  return mesh
+}
+
+function buildZombieBody(kind: ZombieKind, torso: THREE.Group, head: THREE.Group, leftArm: THREE.Group, rightArm: THREE.Group, leftLeg: THREE.Group, rightLeg: THREE.Group): void {
+  const heavy = kind === 'tank'
+  const bodyScale = heavy ? 1.22 : kind === 'runner' ? 0.92 : 1
+  bodyPart(torso, zombieGeometry.torso, zombieMaterials.cloth, 0, -0.02, 0).scale.set(bodyScale, bodyScale, bodyScale)
+  bodyPart(torso, zombieGeometry.chest, zombieMaterials.skin, 0, 0.09, -0.015).scale.setScalar(heavy ? 1.16 : 0.94)
+  bodyPart(torso, zombieGeometry.neck, zombieMaterials.darkSkin, 0, 0.43, 0)
+  bodyPart(torso, zombieGeometry.detail, kind === 'spitter' ? zombieMaterials.acid : zombieMaterials.tornCloth, 0.19, -0.16, -0.19).scale.set(0.85, 1.15, 0.72)
+  bodyPart(head, zombieGeometry.head, zombieMaterials.skin, 0, 0.08, 0).scale.setScalar(heavy ? 1.13 : 1)
+  bodyPart(head, zombieGeometry.jaw, zombieMaterials.darkSkin, 0, -0.065, -0.13)
+  for (const x of [-0.085, 0.085]) bodyPart(head, zombieGeometry.eye, kind === 'spitter' ? zombieMaterials.acid : zombieMaterials.eye, x, 0.11, -0.175)
+  for (const x of [-0.065, 0.065]) {
+    const tooth = bodyPart(head, zombieGeometry.tooth, zombieMaterials.bone, x, -0.09, -0.225)
+    tooth.rotation.x = Math.PI
+  }
+  for (const [arm, side] of [[leftArm, -1], [rightArm, 1]] as const) {
+    arm.position.set(side * (heavy ? 0.31 : 0.27), 0.28, 0)
+    const skin = side < 0 ? zombieMaterials.skin : zombieMaterials.darkSkin
+    bodyPart(arm, zombieGeometry.bigLimb, skin, 0, -0.17, 0).scale.setScalar(heavy ? 1.25 : 1)
+    bodyPart(arm, zombieGeometry.limb, skin, side * 0.015, -0.49, -0.035)
+    bodyPart(arm, zombieGeometry.hand, zombieMaterials.darkSkin, side * 0.025, -0.73, -0.09)
+    const claw = bodyPart(arm, zombieGeometry.tooth, zombieMaterials.bone, side * 0.065, -0.79, -0.16)
+    claw.rotation.x = Math.PI / 2
+  }
+  for (const [leg, side] of [[leftLeg, -1], [rightLeg, 1]] as const) {
+    leg.position.set(side * 0.13 * bodyScale, 0.74, 0)
+    bodyPart(leg, heavy ? zombieGeometry.bigLimb : zombieGeometry.limb, zombieMaterials.cloth, 0, -0.21, 0).scale.setScalar(heavy ? 1.2 : 1)
+    bodyPart(leg, zombieGeometry.limb, zombieMaterials.skin, 0, -0.48, -0.015).scale.setScalar(0.86)
+    bodyPart(leg, zombieGeometry.foot, zombieMaterials.darkSkin, 0, -0.69, -0.09)
+  }
+  const wound = bodyPart(torso, zombieGeometry.wound, zombieMaterials.wound, -0.18, 0.16, -0.24)
+  wound.scale.set(0.075, 0.13, 0.032)
+  const torn = bodyPart(torso, zombieGeometry.torso, zombieMaterials.tornCloth, -0.17, -0.22, -0.19)
+  torn.scale.set(0.32, 0.4, 0.28)
+  torn.rotation.z = 0.55
+  if (kind === 'spitter') bodyPart(torso, zombieGeometry.detail, zombieMaterials.acid, -0.22, -0.08, -0.18).scale.set(0.085, 0.15, 0.07)
 }
 
 /**
  * Factory for realistic 3D zombies facing local -Z (matching travel alignment convention).
- * Loads real high-detail GLB zombie models (walker, runner, tank, spitter) with cached cloning,
+ * Builds an articulated, detailed in-engine zombie with distinct archetype silhouettes,
  * floating 3D HP bar, wall-breaching animation, hit stagger and leg-cripple crawling.
  */
 export function createZombieActor(kind: ZombieKind, pos: THREE.Vector3): ZombieActor {
   const root = new THREE.Group()
   root.position.copy(pos)
-  const rig = new THREE.Group()
-  root.add(rig)
-
   const scale = kind === 'tank' ? 1.38 : kind === 'runner' ? 0.96 : kind === 'spitter' ? 1.04 : 1.0
+  const rig = new THREE.Group()
+  rig.scale.setScalar(scale)
+  root.add(rig)
 
   // Lightweight logical rig hierarchy preserved for hit-zone math, crawling and unit-test compatibility
   const torso = new THREE.Group()
@@ -75,41 +146,9 @@ export function createZombieActor(kind: ZombieKind, pos: THREE.Vector3): ZombieA
   torso.add(leftArm, rightArm)
   rig.add(leftLeg, rightLeg)
 
-  // Brief placeholder hidden immediately once cached GLB finishes cloning
-  const placeholder = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.24 * scale, 0.85 * scale, 5, 8),
-    new THREE.MeshStandardMaterial({ color: kind === 'spitter' ? 0x516846 : 0x4b5248, roughness: 0.9 }),
-  )
-  placeholder.position.y = 0.85 * scale
-  rig.add(placeholder)
-
   const modelHolder = new THREE.Group()
   rig.add(modelHolder)
-
-  const eyeMat = new THREE.MeshStandardMaterial({
-    color: kind === 'spitter' ? '#b7ff63' : kind === 'tank' ? '#ff8b3d' : '#ff4659',
-    emissive: kind === 'spitter' ? '#78ff2b' : kind === 'tank' ? '#ff4b1f' : '#ff152d',
-    emissiveIntensity: 3.2,
-    roughness: 0.35,
-  })
-  const eyes = new THREE.Group()
-  const eyeY = kind === 'tank' ? 2.05 : kind === 'runner' ? 1.58 : 1.68
-  for (const x of [-0.105, 0.105]) {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(kind === 'tank' ? 0.055 : 0.04, 8, 6), eyeMat)
-    eye.position.set(x, eyeY, -0.24)
-    eyes.add(eye)
-  }
-  root.add(eyes)
-
-  if (isBrowserRuntime()) {
-      const spec = ZOMBIE_MODEL_MAP[kind]
-      void loadStaticModel(spec.url, { targetHeight: spec.height, rotY: Math.PI, groundAtZero: true, castShadow: false }).then(mesh => {
-        if (!mesh) return
-        tintGroup(mesh, kind === 'tank' ? 0x81756e : kind === 'spitter' ? 0x879b67 : kind === 'runner' ? 0x756b67 : 0x6f756a)
-        modelHolder.add(mesh)
-        placeholder.visible = false
-    })
-  }
+  buildZombieBody(kind, torso, head, leftArm, rightArm, leftLeg, rightLeg)
 
   // Floating 3D HP bar (hidden while full HP)
   const hpBarGroup = new THREE.Group()
@@ -213,18 +252,4 @@ export function animateZombie(z: ZombieActor, dt: number, moving: boolean, night
   z.rightArm.rotation.x = -1.2 - Math.sin(z.phase + 0.5) * 0.22
   z.visual.rotation.z = THREE.MathUtils.damp(z.visual.rotation.z, moving ? Math.cos(z.phase * 0.5) * 0.035 : 0, 8, dt)
   z.visual.position.y = THREE.MathUtils.damp(z.visual.position.y, moving ? Math.abs(Math.sin(z.phase)) * 0.035 : 0, 10, dt)
-}
-
-function tintGroup(root: THREE.Object3D, hex: number): void {
-  const tint = new THREE.Color(hex)
-  root.traverse(obj => {
-    const mesh = obj as THREE.Mesh
-    if (!mesh.isMesh) return
-    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
-    for (const material of materials) {
-      const standard = material as THREE.MeshStandardMaterial
-      if (standard.color) standard.color.multiply(tint)
-      if (typeof standard.roughness === 'number') standard.roughness = Math.max(standard.roughness, 0.58)
-    }
-  })
 }

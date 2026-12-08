@@ -10,6 +10,7 @@ import {
   reloadTurret,
   repairWallSegment,
   tick,
+  toggleGate,
   upgradeTurret,
   upgradeWallSegment,
   useConsumable,
@@ -104,10 +105,13 @@ describe('NIGHTFALL 3D zombie archetypes', () => {
     expect(tank.maxHp).toBeGreaterThan(walker.maxHp)
     expect(runner.baseSpeed).toBeGreaterThan(walker.baseSpeed)
     expect(spitter.kind).toBe('spitter')
+    expect(walker.torso.children.length).toBeGreaterThan(3)
+    expect(walker.head.children.length).toBeGreaterThan(4)
 
     walker.crawling = true
     for (let i = 0; i < 30; i++) animateZombie(walker, 1 / 60, true, true)
     expect(walker.rig.rotation.x).toBeLessThan(-0.5)
+    expect(walker.leftArm.rotation.x).toBeLessThan(-1)
   })
 })
 
@@ -181,5 +185,20 @@ describe('NIGHTFALL 5:00/2:30 cycle, distinct transition alerts & base defense',
     expect(upgT.ok).toBe(true)
     expect(sw.level).toBe(2)
     expect(sw.maxAmmo).toBe(CONFIG.base.turretLvl2Ammo)
+  })
+
+  it('toggles an intact gate between open and closed and refuses broken/non-gate targets', () => {
+    let s = createRun(0)
+    const opened = toggleGate(s, 'north-gate')
+    expect(opened.ok).toBe(true)
+    expect(opened.state.base.walls.find(w => w.id === 'north-gate')?.open).toBe(true)
+
+    const closed = toggleGate(opened.state, 'north-gate')
+    expect(closed.ok).toBe(true)
+    expect(closed.state.base.walls.find(w => w.id === 'north-gate')?.open).toBe(false)
+
+    expect(toggleGate(closed.state, 'east-wall').ok).toBe(false)
+    const breached = damageWallSegment(closed.state, 'north-gate', 999)
+    expect(toggleGate(breached.state, 'north-gate').ok).toBe(false)
   })
 })
