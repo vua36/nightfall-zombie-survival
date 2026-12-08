@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "title": "NIGHTFALL: Zombie Night Survival",
+  "description": "Game sinh tồn kinh dị 3D góc nhìn thứ ba trong thành phố bỏ hoang: ban ngày thu thập, chế tạo và xây căn cứ; ban đêm phòng thủ trước các đợt zombie với đèn pin, rào chắn, bẫy và vũ khí.",
+  "defaultCaptions": {
+    "x": "Sống sót qua màn đêm trong NIGHTFALL: Zombie Night Survival — game sinh tồn kinh dị 3D ngay trên trình duyệt!",
+    "facebook": "Trải nghiệm NIGHTFALL: Zombie Night Survival — thu thập vật tư ban ngày, dựng rào chắn và chống lại bầy zombie trong thành phố bỏ hoang 3D về đêm.",
+    "reddit": "NIGHTFALL: Zombie Night Survival — 3D browser zombie survival horror built with Three.js & Rapier physics.",
+    "discord": "Bạn có thể trụ nổi đến bình minh trong **NIGHTFALL: Zombie Night Survival**? Chơi ngay game sinh tồn 3D trong thành phố bỏ hoang!"
+  },
+  "assets": {
+    "og": "assets/share/og.png",
+    "favicon": "assets/share/favicon.png"
+  }
+}

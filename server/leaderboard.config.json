@@ -1,0 +1,9 @@
+{
+  "identity": "guest",
+  "boards": [
+    {
+      "id": "night-survival-v1",
+      "rulesVersion": "v1"
+    }
+  ]
+}

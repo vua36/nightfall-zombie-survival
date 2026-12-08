@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import type { Quality } from './save'
@@ -10,6 +11,33 @@ export const QUALITY_PRESETS: Record<Quality, Preset> = {
   low: { pixelRatio: 1, shadows: false, shadowMap: 512, bloom: false, antialias: false },
   medium: { pixelRatio: 1.5, shadows: true, shadowMap: 1024, bloom: false, antialias: true },
   high: { pixelRatio: 2, shadows: true, shadowMap: 2048, bloom: true, antialias: true },
+}
+
+const SanitizeHDRShader = {
+  uniforms: {
+    tDiffuse: { value: null },
+    maxChannel: { value: 10.0 },
+  },
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse;
+    uniform float maxChannel;
+    varying vec2 vUv;
+    float clean(float v) {
+      // NaN fails self-equality; Inf exceeds a huge finite bound.
+      if (!(v == v) || abs(v) > 65000.0) return 0.0;
+      return clamp(v, 0.0, maxChannel);
+    }
+    void main() {
+      vec4 c = texture2D(tDiffuse, vUv);
+      float a = (!(c.a == c.a) || abs(c.a) > 65000.0) ? 1.0 : clamp(c.a, 0.0, 1.0);
+      gl_FragColor = vec4(clean(c.r), clean(c.g), clean(c.b), a);
+    }`,
 }
 
 /** Pick a starting quality from device hints; the player can override it in Settings. */
@@ -22,12 +50,13 @@ export function suggestQuality(): Quality {
 
 /**
  * Owns the WebGL renderer, the optional post-processing chain and resize handling.
- * Scenes call `render(scene, camera)`; they never touch the composer directly.
+ * Includes a per-pixel HDR sanitize pass immediately after RenderPass and before UnrealBloomPass.
  */
 export class Renderer {
   readonly gl: THREE.WebGLRenderer
   private composer?: EffectComposer
   private bloom?: UnrealBloomPass
+  private sanitize?: ShaderPass
   private preset: Preset
   private scene?: THREE.Scene
   private camera?: THREE.PerspectiveCamera
@@ -37,7 +66,7 @@ export class Renderer {
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: this.preset.antialias, powerPreference: 'high-performance' })
     this.gl.outputColorSpace = THREE.SRGBColorSpace
     this.gl.toneMapping = THREE.ACESFilmicToneMapping
-    this.gl.toneMappingExposure = 1
+    this.gl.toneMappingExposure = 1.08
     this.gl.shadowMap.type = THREE.PCFSoftShadowMap
     this.applyQuality(quality)
     window.addEventListener('resize', () => this.resize())
@@ -52,9 +81,11 @@ export class Renderer {
     this.gl.shadowMap.enabled = this.preset.shadows
     this.gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.preset.pixelRatio))
     this.bloom?.dispose()
+    this.sanitize?.dispose()
     this.composer?.dispose()
     this.composer = undefined
     this.bloom = undefined
+    this.sanitize = undefined
     this.resize()
   }
 
@@ -66,7 +97,9 @@ export class Renderer {
     const size = this.gl.getSize(new THREE.Vector2())
     this.composer = new EffectComposer(this.gl)
     this.composer.addPass(new RenderPass(scene, camera))
-    this.bloom = new UnrealBloomPass(size, 0.45, 0.3, 1.6)
+    this.sanitize = new ShaderPass(SanitizeHDRShader)
+    this.composer.addPass(this.sanitize)
+    this.bloom = new UnrealBloomPass(size, 0.32, 0.28, 1.35)
     this.composer.addPass(this.bloom)
     this.composer.addPass(new OutputPass())
     this.composer.setSize(size.x, size.y)

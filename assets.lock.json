@@ -1,6 +1,126 @@
 {
   "version": 2,
-  "groups": {},
+  "groups": {
+    "ambience-music": {
+      "name": "Night Ambience Music",
+      "order": 30
+    },
+    "combat-audio": {
+      "name": "Combat & Zombie Audio",
+      "order": 10
+    },
+    "concept-references": {
+      "name": "Character References",
+      "order": 50
+    },
+    "sharing-art": {
+      "name": "OG Cover & Favicon",
+      "order": 40
+    },
+    "survival-audio": {
+      "name": "Survival & UI Audio",
+      "order": 20
+    }
+  },
   "bundles": {},
-  "assets": {}
+  "assets": {
+    "assets/audio/craft.mp3": {
+      "path": "/manus-storage/public/game/sha256/1401335e1e0f7be2e1c5c762eaff634b966d2e7fda16d731e0088ec81f9eb8ec.mp3",
+      "sha256": "sha256:1401335e1e0f7be2e1c5c762eaff634b966d2e7fda16d731e0088ec81f9eb8ec",
+      "size": 20105,
+      "assetType": "audio",
+      "groupId": "survival-audio"
+    },
+    "assets/audio/gunshot.mp3": {
+      "path": "/manus-storage/public/game/sha256/cb701b519e06b06e22abc4776020353cb2eb8e13a08f3777b4282cf3d8f4d73e.mp3",
+      "sha256": "sha256:cb701b519e06b06e22abc4776020353cb2eb8e13a08f3777b4282cf3d8f4d73e",
+      "size": 13835,
+      "assetType": "audio",
+      "groupId": "combat-audio"
+    },
+    "assets/audio/loot-pickup.mp3": {
+      "path": "/manus-storage/public/game/sha256/5777c70951bb4e804f9ae214d2e5a8819dde054e26ba5d817d1ee74fc12c360f.mp3",
+      "sha256": "sha256:5777c70951bb4e804f9ae214d2e5a8819dde054e26ba5d817d1ee74fc12c360f",
+      "size": 13835,
+      "assetType": "audio",
+      "groupId": "survival-audio"
+    },
+    "assets/audio/nightfall-loop.mp3": {
+      "path": "/manus-storage/public/game/sha256/1714a045b4abb96f31286df0ccae76f464bc2ed62c0ae0d6a15a52a39e70fe77.mp3",
+      "sha256": "sha256:1714a045b4abb96f31286df0ccae76f464bc2ed62c0ae0d6a15a52a39e70fe77",
+      "size": 2126195,
+      "assetType": "audio",
+      "groupId": "ambience-music"
+    },
+    "assets/audio/phase-transition.mp3": {
+      "path": "/manus-storage/public/game/sha256/b4820bea995e0d84a2c63251c460fc02bfff13539d93d43a8290962ae1fd16ef.mp3",
+      "sha256": "sha256:b4820bea995e0d84a2c63251c460fc02bfff13539d93d43a8290962ae1fd16ef",
+      "size": 40585,
+      "assetType": "audio",
+      "groupId": "survival-audio"
+    },
+    "assets/audio/player-hurt.mp3": {
+      "path": "/manus-storage/public/game/sha256/779c53f9310bb37474e910dfa1aec07c92c559f95faea766e56d19d8779fe365.mp3",
+      "sha256": "sha256:779c53f9310bb37474e910dfa1aec07c92c559f95faea766e56d19d8779fe365",
+      "size": 17179,
+      "assetType": "audio",
+      "groupId": "combat-audio"
+    },
+    "assets/audio/ui-click.mp3": {
+      "path": "/manus-storage/public/game/sha256/94972ff0d735ed50caeee7a0c8b0b74844f9ae8d6a09bea60e03e1e05c01ffd4.mp3",
+      "sha256": "sha256:94972ff0d735ed50caeee7a0c8b0b74844f9ae8d6a09bea60e03e1e05c01ffd4",
+      "size": 8820,
+      "assetType": "audio",
+      "groupId": "survival-audio"
+    },
+    "assets/audio/wave-alert.mp3": {
+      "path": "/manus-storage/public/game/sha256/a2761f16d83371c60d37a3dffb6ce6e28500d1a58460c199cfc804e28e8b7462.mp3",
+      "sha256": "sha256:a2761f16d83371c60d37a3dffb6ce6e28500d1a58460c199cfc804e28e8b7462",
+      "size": 36405,
+      "assetType": "audio",
+      "groupId": "combat-audio"
+    },
+    "assets/audio/zombie-growl.mp3": {
+      "path": "/manus-storage/public/game/sha256/ea3c05b30a090f0ff84fb98c6f4ebf7f05979433faba284413f9c9b90f5b403a.mp3",
+      "sha256": "sha256:ea3c05b30a090f0ff84fb98c6f4ebf7f05979433faba284413f9c9b90f5b403a",
+      "size": 40585,
+      "assetType": "audio",
+      "groupId": "combat-audio"
+    },
+    "assets/audio/zombie-hit.mp3": {
+      "path": "/manus-storage/public/game/sha256/13404e0f35af4bac86f07078dd7750b01e57f643f89e2991a5a760011cb36d33.mp3",
+      "sha256": "sha256:13404e0f35af4bac86f07078dd7750b01e57f643f89e2991a5a760011cb36d33",
+      "size": 12163,
+      "assetType": "audio",
+      "groupId": "combat-audio"
+    },
+    "assets/references/survivor-reference.png": {
+      "path": "/manus-storage/public/game/sha256/cf4a73a3769e725577aee728d49943b10f5986fe2d76ebcce847145732285683.png",
+      "sha256": "sha256:cf4a73a3769e725577aee728d49943b10f5986fe2d76ebcce847145732285683",
+      "size": 19978,
+      "assetType": "image",
+      "groupId": "concept-references"
+    },
+    "assets/references/zombie-reference.png": {
+      "path": "/manus-storage/public/game/sha256/2d50328a44d4457c6638f22dbcd224c5376c9ae00459866829f4ac3e8e33e6f5.png",
+      "sha256": "sha256:2d50328a44d4457c6638f22dbcd224c5376c9ae00459866829f4ac3e8e33e6f5",
+      "size": 22892,
+      "assetType": "image",
+      "groupId": "concept-references"
+    },
+    "assets/share/favicon.png": {
+      "path": "/manus-storage/public/game/sha256/e298c74b1a92be225a382f9484bf89358fc5cf6ef8b9b0783f6065a91db05d17.png",
+      "sha256": "sha256:e298c74b1a92be225a382f9484bf89358fc5cf6ef8b9b0783f6065a91db05d17",
+      "size": 370279,
+      "assetType": "image",
+      "groupId": "sharing-art"
+    },
+    "assets/share/og.png": {
+      "path": "/manus-storage/public/game/sha256/8ec5eadeda7d33c911f2945d4b04ba8ebbaea4f7deb07244dd1758c61ee86072.png",
+      "sha256": "sha256:8ec5eadeda7d33c911f2945d4b04ba8ebbaea4f7deb07244dd1758c61ee86072",
+      "size": 1263048,
+      "assetType": "image",
+      "groupId": "sharing-art"
+    }
+  }
 }

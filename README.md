@@ -1,95 +1,71 @@
-# game-3d starter (three.js + Rapier)
+# NIGHTFALL: Zombie Night Survival (3D WebGL)
 
-A complete, small 3D game — **Sky Cores**: run, jump and dash across floating islands to collect
-every energy core before the clock runs out, avoiding patrol drones. It exists to be *changed*:
-the engine layer is fixed scaffolding, the game layer is the part you rewrite.
+Game sinh tồn kinh dị 3D chạy trực tiếp trên trình duyệt cho **PC và Mobile**, xây dựng bằng **Three.js + WebGL + Rapier3D Physics + Web Audio API 3D** kèm **Bảng xếp hạng Trực tuyến (Online Leaderboard)**.
+
+## Tính năng nổi bật
+
+- **Đồ họa 3D PBR chân thực**: Thành phố bỏ hoang trong cơn mưa đêm với mặt đường nhựa ướt phản chiếu ánh đèn, vũng nước, bóng đổ thời gian thực, sương mù động, ánh trăng xanh, thùng lửa cam bập bùng, đèn đường chập chờn và chùm tia đèn pin volumetric.
+- **Địa danh 3D có thể khám phá**:
+  - **Safehouse (Căn cứ trung tâm)**: Thùng lửa giữ ấm, Bàn chế tạo, Tủ sắt ẩn nấp, Trạm phát sóng Radio cứu hộ và **Sân thượng bắn tỉa** có cầu thang leo lên.
+  - **Siêu thị (Supermarket)**: Kho đồ ăn, nước uống và Linh kiện Radio.
+  - **Nhà thuốc (Pharmacy)**: Băng gạc, thuốc giải độc và Linh kiện Radio.
+  - **Đồn cảnh sát (RPD)**: Đèn chớp cảnh báo, kho đạn và Linh kiện Radio.
+  - **Xe hỏng trên đường**: Chướng ngại vật và điểm ẩn nấp khi zombie tràn tới.
+- **Nhân vật & 4 chủng loại Zombie 3D có khớp cử động**:
+  - Người sống sót với hoạt ảnh thở, đi, chạy, cúi, ngắm bắn (ADS), giật súng, nạp đạn, vung vũ khí cận chiến.
+  - **Walker** (đi khập khiễng), **Runner** (chạy tốc độ cao về đêm), **Tank** (to lớn, máu dày), **Spitter** (phun axit tầm xa gây nhiễm độc).
+  - Hỗ trợ **Headshot** sát thương chí mạng và **bắn vào chân làm gãy chân** khiến zombie phải bò dưới đất.
+- **Chu kỳ Ngày (90s) / Đêm (120s) & Sự kiện ngẫu nhiên**:
+  - Ban ngày: Thu thập nhu yếu phẩm (Food, Water, Wood, Metal, Medkit, Ammo, Linh kiện Radio), chế tạo 9 vật phẩm (Rìu chiến, Gậy đinh, Đuốc, Băng gạc, Thuốc giải độc, Rào chắn, Bẫy chông, Bom xăng Molotov, Hộp đạn), đặt rào chắn & bẫy phòng thủ.
+  - Ban đêm: Phòng thủ trước các đợt wave zombie ngày càng đông; từ Đêm 2 trở đi có sự kiện **Mưa bão sấm chớp** và **Mất điện toàn thành phố**.
+  - Điều kiện chiến thắng: Sống sót qua **3 Đêm** hoặc thu thập đủ **3 Linh kiện Radio** và kích hoạt Trạm Radio Cứu hộ tại Safehouse.
+- **6 Chỉ số sinh tồn & 3 Lối chơi**:
+  - Chỉ số: **Máu (HP)**, **Đói**, **Khát**, **Thể lực (Stamina)**, **Nhiễm độc (Infection)**, **Tinh thần (Sanity — ở trong bóng tối lâu sẽ bị rung & ảo giác)**.
+  - Lối chơi chọn từ Menu: **Ẩn nấp (Stealth)**, **Càn quét (Run & Gun)**, **Bắn tỉa (Sniper)**.
+- **Âm thanh 3D Web Audio API**: Âm thanh zombie theo khoảng cách & hướng stereo, tiếng từng loại súng + chế độ giảm thanh `[X]`, bước chân theo bề mặt, nhịp tim khi nguy hiểm, thở gấp khi cạn thể lực, mưa/sấm và nhạc nền căng thẳng chỉ phát vào ban đêm.
+- **Bảng xếp hạng Online + Local**: Tích hợp backend Node.js + MySQL (`server/`) và client `leaderboard.js` (`night-survival-v1`), tự động lưu cục bộ nếu ngoại tuyến.
+
+## Điều khiển
+
+### PC (Bàn phím + Chuột)
+| Phím | Chức năng |
+| --- | --- |
+| `W A S D` | Di chuyển |
+| `Chuột` / `Chuột phải` | Xoay camera ngắm / Ngắm chính xác (ADS) |
+| `Chuột trái` | Bắn súng / Chém cận chiến |
+| `1` – `4` | Đổi vũ khí (1: Cận chiến, 2: Súng lục, 3: Shotgun, 4: Súng trường) |
+| `R` | Thay đạn |
+| `E` | Nhặt đồ / Ẩn nấp trong tủ hoặc xe / Kích hoạt Radio cứu hộ |
+| `Shift` / `C` / `Space` | Chạy nước rút / Cúi ẩn nấp / Nhảy |
+| `F` / `X` | Bật-tắt đèn pin / Bật-tắt giảm thanh Súng lục |
+| `G` / `H` | Ném bom xăng Molotov / Dùng nhanh thuốc hồi máu-giải độc |
+| `Tab` hoặc `B` | Mở bảng Túi đồ & Chế tạo |
+| `Esc` | Tạm dừng |
+
+### Mobile (Cảm ứng)
+- **Nửa trái màn hình**: Joystick ảo di chuyển.
+- **Nửa phải màn hình**: Kéo để xoay góc ngắm.
+- **Các nút hành động**: `BẮN`, `NHẢY`, `NHẶT`, `NẠP`, `CRAFT`, `ĐÈN`, `BOM`.
+
+## Phát triển & Kiểm thử cục bộ
 
 ```bash
 pnpm install
-pnpm dev      # http://localhost:5173
-pnpm build    # typecheck + production build + JS/font budgets + total-size report
-pnpm test     # unit tests (rules, save, i18n, level)
-pnpm smoke    # after build: headless playthrough (W/D movement + on-screen direction asserts) + screenshots in shots/
+pnpm test        # Chạy toàn bộ unit test Vitest
+pnpm build       # Phục hồi asset, kiểm tra TypeScript và build Vite production
+pnpm smoke       # Kiểm thử trình duyệt thật PC + Mobile bằng Playwright
+pnpm dev         # Chạy môi trường dev cục bộ
 ```
 
-## Layout
+### Backend Bảng xếp hạng (`server/`)
 
-| Path | Role | Change it? |
-| --- | --- | --- |
-| `src/engine/loop.ts` | Fixed 60 Hz simulation + interpolated rendering | Rarely |
-| `src/engine/input.ts` | Keyboard/mouse, gamepad, touch → one action state | Add actions here |
-| `src/engine/physics.ts` | Rapier world, collider helpers, render interpolation | Rarely |
-| `src/engine/renderer.ts` | WebGL renderer, quality presets, bloom | Rarely |
-| `src/engine/audio.ts` | Music/SFX buses, synthesized SFX, `load()` for files | Add sounds |
-| `src/engine/save.ts` | Versioned localStorage save + leaderboard | Add fields + parsing |
-| `src/engine/i18n.ts` | en / zh-CN, browser detection, saved choice wins | Rarely |
-| `src/engine/assets.ts` | Cached GLTF/texture loading with progress | Use it for models |
-| `src/game/config.ts` | Source defaults and active gameplay configuration | Yes |
-| `src/game/tuning.ts` | Tweak catalog, atomic validation and activation boundaries | Yes |
-| `src/game/rules.ts` | Pure score/lives/clock/win rules (unit tested) | Yes |
-| `src/game/world.ts` | Level layout, sky, lights, islands, stones, lifts | Yes |
-| `src/game/player.ts` | Character controller + game feel + procedural model | Yes |
-| `src/game/*.ts` | Camera, cores, drones, particles, scene orchestration | Yes |
-| `src/ui/`, `src/styles/main.css` | HTML/CSS title, HUD, pause, settings, results | Yes |
-| `src/i18n/*.json` | All player-facing text (both files, same keys) | Yes |
-
-## Rules for changes
-
-- **Simulation in `step()`, visuals in `render()`/`animate()`.** Gameplay state only changes in
-  fixed steps; read presses there with `input.consume(action)`, never `pressed()`.
-- **Rules stay pure.** Scoring, win/lose and progression go in `rules.ts` with tests; scene code
-  reports events and reads state.
-- **Every visible string is an i18n key** in both `en.json` and `zh-CN.json` (a test enforces
-  matching keys and placeholders). English and Chinese use the bundled Manus CC0 fonts in `public/fonts/`;
-  if you add new Chinese text, check it renders (missing glyphs fall back to system fonts).
-- **UI is HTML/CSS**, not canvas. Keep the game look: display font, outlined text, hard offset
-  shadows, skewed buttons, notched panels. Menus must stay keyboard/gamepad navigable
-  (`data-nav` on focusable controls).
-- **Colliders come from the helpers** in `physics.ts` with the same sizes as the meshes.
-- Keep `npm run build` within the JS/font budgets (`scripts/check-size.mjs`) and `npm run smoke` green.
-  Total game asset size is reported without a hard limit.
-
-## Controls
-
-Keyboard/mouse: WASD move, mouse look (click to capture), Space jump (hold = higher), Shift
-sprint, F or left click dash, Esc pause. Gamepad: left stick, right stick, A jump, X/RB dash,
-LB sprint, Start pause. Touch: left-side stick, right-side drag to look, JUMP / DASH buttons.
+```bash
+npm --prefix server install
+npm --prefix server run db:migrate:leaderboard
+npm --prefix server start
+```
 
 ## Credits
 
-Fonts: ManusCC0 (regular, medium, bold) and ManusCC0 Sans CJK SC — CC0 1.0.
-The bundled Chinese font preserves its 6,547-codepoint repertoire; no font download is required.
-See `public/fonts/ManusCC0-LICENSE.txt`.
-Libraries: three.js (MIT), Rapier (Apache-2.0).
-
-## Preview Tweak
-
-`src/game/tuning.ts` is this game's parameter manager. The Addon panel reads its
-catalog; `config.ts` owns source defaults and the active configuration used by gameplay.
-When adapting the game, keep only controls with actual gameplay consumers, and preserve
-stable IDs for unchanged parameters. Define ranges, units and the correct activation
-boundary. Register through `scripts/manus-tuning/adapter.js` only under `import.meta.env.DEV`.
-Keep the Vite plugin and `scripts/__manus__/` helpers intact; production builds exclude
-the browser adapter and never inject the bridge.
-
-Apply changes preview state only. `LIVE` parameters are read in the next game update;
-`NEXT_ACTION` parameters activate at the relevant jump/dash start; `NEXT_RUN` parameters
-activate in `Game.start`. Model/collider size and gravity are not exposed by this version.
-Do not mutate the source defaults or persist Apply to localStorage. Save with Manus
-checks the snapshot against the current catalog and edits `DEFAULT_CONFIG`, then uses
-the normal Three.js Web build/checkpoint workflow. Keep existing gameplay parameter
-managers when extending an older project; do not create a competing store.
-
-For server-authoritative multiplayer, expose local cosmetic controls only until gameplay
-parameters have explicit server-side development support. The descriptor's GAMEPLAY flag
-is a classification, not server authorization or ranked-score enforcement.
-
-The preview plugin reads the ignored `.manus-webdev/preview-identity.json` v1 projection
-written by the Runtime when initializing, attaching or restoring this project. It contains
-only the resource ID and canonical project directory; private Host bindings and starter
-receipts are not template dependencies. Missing identity disables the bridge.
-The manager latches `tuning.unranked` when non-default GAMEPLAY values become active and
-resets it only at the next run using that run's active values. `Game` snapshots this onto
-`RunState.unranked`; local results cannot save such runs. Preserve this guard when changing
-scoring. When adding online leaderboards, skip submissions for unranked runs and enforce
-eligibility in the authoritative server too; client flags are not proof of a fair score.
+- Fonts: ManusCC0 (regular, medium, bold) và ManusCC0 Sans CJK SC — CC0 1.0 (xem `public/fonts/ManusCC0-LICENSE.txt`).
+- Libraries: Three.js (MIT), Rapier3D (Apache-2.0).

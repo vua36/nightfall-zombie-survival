@@ -2,3 +2,19 @@ node_modules/
 dist/
 shots/
 /.manus-webdev/preview-identity.json
+# Assets restored from assets.lock.json
+/assets/audio/craft.mp3
+/assets/audio/gunshot.mp3
+/assets/audio/loot-pickup.mp3
+/assets/audio/nightfall-loop.mp3
+/assets/audio/phase-transition.mp3
+/assets/audio/player-hurt.mp3
+/assets/audio/ui-click.mp3
+/assets/audio/wave-alert.mp3
+/assets/audio/zombie-growl.mp3
+/assets/audio/zombie-hit.mp3
+/assets/references/survivor-reference.png
+/assets/references/zombie-reference.png
+# Assets restored from assets.lock.json
+/assets/share/favicon.png
+/assets/share/og.png
