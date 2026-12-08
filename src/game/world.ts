@@ -102,6 +102,7 @@ export type TurretVisual = {
   lvl3Trim: THREE.Group
   muzzleFlashTimer: number
   gunFallback: THREE.Mesh
+  detailQueued: boolean
   detailLoading: boolean
   detailLoaded: boolean
 }
@@ -528,11 +529,22 @@ export class World {
       lvl3Trim,
       muzzleFlashTimer: 0,
       gunFallback,
+      detailQueued: false,
       detailLoading: false,
       detailLoaded: false,
     })
     const visual = this.turretVisuals.get(t.id)!
-    if (t.built) this.loadTurretDetails(visual)
+    if (t.built) this.queueTurretDetails(visual)
+  }
+
+  private queueTurretDetails(tv: TurretVisual): void {
+    if (!isBrowserRuntime() || tv.detailQueued || tv.detailLoading || tv.detailLoaded) return
+    tv.detailQueued = true
+    // Keep the first interactive frame responsive on mobile; the fallback gun is already visible.
+    window.setTimeout(() => {
+      tv.detailQueued = false
+      this.loadTurretDetails(tv)
+    }, 250)
   }
 
   private loadTurretDetails(tv: TurretVisual): void {
@@ -614,7 +626,7 @@ export class World {
 
       tv.unbuiltRing.visible = !t.built
       tv.builtGroup.visible = t.built
-      if (t.built) this.loadTurretDetails(tv)
+      if (t.built) this.queueTurretDetails(tv)
       if (!t.built) {
         const pulse = 1 + Math.sin(this.clock * 4) * 0.08
         tv.unbuiltRing.scale.setScalar(pulse)
