@@ -1079,17 +1079,18 @@ export class World {
 
     // Smooth autostep-friendly staircase climbing from courtyard (z=+4.4) up to watchtower deck (z=+0.1) on East side (x=+3.5)
     const steps = 13
-    const stairX = wx + deckW / 2 + 0.95
+    // Leave a clear service lane between the tower edge and the stair side wall.
+    const stairX = wx + deckW / 2 + 1.35
     const startZ = wz + deckD / 2 + 2.9
     const endZ = wz + 0.55
     const stepDepth = Math.abs(startZ - endZ) / steps
     for (let i = 0; i < steps; i++) {
       const h = ((i + 1) / steps) * deckY
       const sz = startZ - (i + 0.5) * stepDepth
-      this.box(new THREE.Vector3(1.85, h, stepDepth + 0.14), new THREE.Vector3(stairX, h / 2, sz), this.mats.wood, true)
+      this.box(new THREE.Vector3(1.35, h, stepDepth + 0.14), new THREE.Vector3(stairX, h / 2, sz), this.mats.wood, true)
     }
     // Landing bridge connecting top of stairs flush to watchtower deck
-    this.box(new THREE.Vector3(2.1, 0.28, 2.1), new THREE.Vector3(stairX - 0.2, deckY - 0.14, endZ - 0.6), this.mats.concrete, true)
+    this.box(new THREE.Vector3(1.55, 0.28, 1.8), new THREE.Vector3(stairX - 0.05, deckY - 0.14, endZ - 0.6), this.mats.concrete, true)
 
     // Real 3D Searchlight Tower & Sandbags atop Watchtower
     this.placeGlb(MODEL_URLS.searchlightTower, new THREE.Vector3(wx - 1.9, deckY, wz - 1.8), { targetHeight: 2.5, rotY: 0.4 })
