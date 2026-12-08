@@ -24,6 +24,8 @@ export class GameLoop {
   paused = false
   /** Guards against the "spiral of death" after a tab was hidden or the device stalled. */
   private readonly maxFrameSeconds = 0.25
+  /** Mobile devices must not spend an entire frame catching up simulation after a hitch. */
+  private readonly maxStepsPerFrame = 6
 
   constructor(private readonly callbacks: LoopCallbacks, stepHz = 60) {
     this.stepSeconds = 1 / stepHz
@@ -44,9 +46,15 @@ export class GameLoop {
         this.callbacks.beforeFrame?.(frameSeconds)
         if (!this.paused) {
           this.accumulator += frameSeconds
-          while (this.accumulator >= this.stepSeconds) {
+          let steps = 0
+          while (this.accumulator >= this.stepSeconds && steps < this.maxStepsPerFrame) {
             this.callbacks.step(this.stepSeconds)
             this.accumulator -= this.stepSeconds
+            steps += 1
+          }
+          if (steps === this.maxStepsPerFrame && this.accumulator >= this.stepSeconds) {
+            // Drop excess backlog rather than freezing the renderer in a catch-up loop.
+            this.accumulator = 0
           }
         }
         this.callbacks.render(this.paused ? 1 : this.accumulator / this.stepSeconds, frameSeconds)

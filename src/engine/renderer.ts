@@ -44,7 +44,8 @@ const SanitizeHDRShader = {
 export function suggestQuality(): Quality {
   const coarse = matchMedia('(pointer: coarse)').matches
   const cores = navigator.hardwareConcurrency ?? 4
-  if (coarse || cores <= 4) return 'medium'
+  if (coarse) return 'low'
+  if (cores <= 4) return 'medium'
   return 'high'
 }
 

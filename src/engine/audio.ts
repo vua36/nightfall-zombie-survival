@@ -37,7 +37,8 @@ export class Audio {
   private preloaded = false
 
   constructor() {
-    this.ctx = new AudioContext()
+    const AudioContextCtor = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    this.ctx = new AudioContextCtor!()
     this.master = this.ctx.createGain()
     this.music = this.ctx.createGain()
     this.sfx = this.ctx.createGain()
@@ -50,7 +51,15 @@ export class Audio {
   }
 
   unlock(): void {
-    if (this.ctx.state === 'suspended') void this.ctx.resume()
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume().then(() => {
+        // iOS may finish resume after the music buffer promise; retry once the context is audible.
+        if (this.musicOn && !this.musicSource) {
+          this.musicOn = false
+          this.startMusic()
+        }
+      })
+    }
     if (!this.preloaded) {
       this.preloaded = true
       for (const [key, url] of Object.entries(AUDIO_STORAGE_URLS)) {
