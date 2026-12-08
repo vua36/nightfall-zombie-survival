@@ -252,7 +252,9 @@ export class Player {
       const handSocket = new THREE.Group()
       // Orient weapon forward along character's aimed hand direction
       handSocket.position.set(0, 0.06, 0.04)
-      handSocket.rotation.set(Math.PI * 0.45, Math.PI, 0)
+      // Imported weapon models are already rotated π around Y in loadRealWeaponModels.
+      // Applying another π here pointed the held gun backwards after hand attachment.
+      handSocket.rotation.set(Math.PI * 0.45, 0, 0)
       handSocket.scale.setScalar(1 / Math.max(0.01, loaded.root.scale.x))
       handSocket.add(this.weaponMount)
       hand.add(handSocket)

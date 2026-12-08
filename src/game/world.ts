@@ -67,6 +67,35 @@ export function planStones(a: Island, b: Island): { x: number; z: number; top: n
   })
 }
 
+export type WatchtowerStairStep = { size: THREE.Vector3; position: THREE.Vector3; top: number }
+
+/**
+ * Build shallow, independent stair treads instead of full-height stacked boxes.
+ * Full-height boxes made an invisible wall beside the visible stairs; shallow
+ * treads still work with the player's 0.48m Rapier autostep and leave the
+ * service lanes beside the tower open.
+ */
+export function planWatchtowerStairs(deckY = CONFIG.base.watchtowerHeight): WatchtowerStairStep[] {
+  const steps = 13
+  const deckW = 5.4
+  const deckD = 5.2
+  const wx = 0
+  const wz = -1.6
+  const stairX = wx + deckW / 2 + 1.35
+  const startZ = wz + deckD / 2 + 2.9
+  const endZ = wz + 0.55
+  const stepDepth = Math.abs(startZ - endZ) / steps
+  const treadHeight = Math.min(0.34, deckY / steps + 0.05)
+  return Array.from({ length: steps }, (_, i) => {
+    const top = ((i + 1) / steps) * deckY
+    return {
+      size: new THREE.Vector3(1.35, treadHeight, stepDepth + 0.14),
+      position: new THREE.Vector3(stairX, top - treadHeight / 2, startZ - (i + 0.5) * stepDepth),
+      top,
+    }
+  })
+}
+
 export type HideSpot = { pos: THREE.Vector3; label: string }
 export type BarricadeObject = { mesh: THREE.Group; collider: RAPIER.Collider; pos: THREE.Vector3; hp: number }
 export type TrapObject = { mesh: THREE.Group; pos: THREE.Vector3; charges: number; cooldown: number }
@@ -540,30 +569,41 @@ export class World {
   private queueTurretDetails(tv: TurretVisual): void {
     if (!isBrowserRuntime() || tv.detailQueued || tv.detailLoading || tv.detailLoaded) return
     tv.detailQueued = true
-    // Keep the first interactive frame responsive on mobile; the fallback gun is already visible.
-    window.setTimeout(() => {
+    // Never parse the heavy GLBs in the build interaction's next frame. The
+    // lightweight fallback is already a complete 3D turret while the browser
+    // waits for an idle slice well after the build popup has rendered.
+    const loadWhenIdle = () => {
       tv.detailQueued = false
       this.loadTurretDetails(tv)
-    }, 250)
+    }
+    window.setTimeout(() => {
+      const idleWindow = window as Window & {
+        requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number
+      }
+      if (idleWindow.requestIdleCallback) idleWindow.requestIdleCallback(loadWhenIdle, { timeout: 1800 })
+      else loadWhenIdle()
+    }, 1200)
   }
 
   private loadTurretDetails(tv: TurretVisual): void {
     if (!isBrowserRuntime() || tv.detailLoading || tv.detailLoaded) return
     tv.detailLoading = true
-    void Promise.all([
-      loadStaticModel(MODEL_URLS.lmg, { targetMaxDim: 1.45, rotY: Math.PI, groundAtZero: false, castShadow: false }),
-      loadStaticModel(MODEL_URLS.ammoCan, { targetHeight: 0.36, groundAtZero: true, castShadow: false }),
-    ]).then(([gun, ammo]) => {
+    void loadStaticModel(MODEL_URLS.lmg, { targetMaxDim: 1.45, rotY: Math.PI, groundAtZero: false, castShadow: false }).then(gun => {
       if (gun) {
         gun.position.set(0, 0.12, -0.35)
         tv.headPivot.add(gun)
         tv.gunFallback.visible = false
       }
+      return loadStaticModel(MODEL_URLS.ammoCan, { targetHeight: 0.36, groundAtZero: true, castShadow: false })
+    }).then(ammo => {
       if (ammo) {
         ammo.position.set(0.42, 0.95, 0.15)
         tv.builtGroup.add(ammo)
       }
       tv.detailLoaded = true
+    }).catch(() => {
+      // Keep the fallback visible if a detail asset fails; building remains usable.
+    }).finally(() => {
       tv.detailLoading = false
     })
   }
@@ -1078,16 +1118,12 @@ export class World {
     this.box(new THREE.Vector3(0.22, 0.86, 2.2), new THREE.Vector3(wx + deckW / 2 - 0.11, deckY + 0.43, wz - 1.45), this.mats.wood, true)
 
     // Smooth autostep-friendly staircase climbing from courtyard (z=+4.4) up to watchtower deck (z=+0.1) on East side (x=+3.5)
-    const steps = 13
-    // Leave a clear service lane between the tower edge and the stair side wall.
     const stairX = wx + deckW / 2 + 1.35
-    const startZ = wz + deckD / 2 + 2.9
     const endZ = wz + 0.55
-    const stepDepth = Math.abs(startZ - endZ) / steps
-    for (let i = 0; i < steps; i++) {
-      const h = ((i + 1) / steps) * deckY
-      const sz = startZ - (i + 0.5) * stepDepth
-      this.box(new THREE.Vector3(1.35, h, stepDepth + 0.14), new THREE.Vector3(stairX, h / 2, sz), this.mats.wood, true)
+    // Shallow treads keep the stair silhouette and autostep climbability
+    // without creating a tall invisible side wall or blocking the service lanes.
+    for (const step of planWatchtowerStairs(deckY)) {
+      this.box(step.size, step.position, this.mats.wood, true)
     }
     // Landing bridge connecting top of stairs flush to watchtower deck
     this.box(new THREE.Vector3(1.55, 0.28, 1.8), new THREE.Vector3(stairX - 0.05, deckY - 0.14, endZ - 0.6), this.mats.concrete, true)
