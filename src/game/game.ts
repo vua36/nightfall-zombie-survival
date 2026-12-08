@@ -1513,6 +1513,22 @@ export class Game {
       { pos: [16.5, 0.08, 23.5], kind: 'water', label: 'Nước suối (+Water)', ringColor: 0x45b8e8 },
       { pos: [4.8, 0.08, 28.5], kind: 'metal', label: 'Phế liệu thép (+3 Kim loại)', ringColor: 0x9bb0c7 },
       { pos: [-5.5, 0.08, 28.5], kind: 'wood', label: 'Ván gỗ (+3 Gỗ)', ringColor: 0xc28a52 },
+      // Extra scavenging routes: more supplies between landmarks and outer streets
+      { pos: [-27.5, 0.08, -10.5], kind: 'food', label: 'Đồ hộp bên đường (+Food)', ringColor: 0xe8a445 },
+      { pos: [-27.5, 0.08, -4.5], kind: 'water', label: 'Nước đóng chai (+Water)', ringColor: 0x45b8e8 },
+      { pos: [-26.5, 0.08, 8.5], kind: 'ammo', label: 'Hộp đạn xe tải', ringColor: 0xffd252 },
+      { pos: [-23.5, 0.08, 14.5], kind: 'wood', label: 'Ván gỗ nhặt được (+3 Gỗ)', ringColor: 0xc28a52 },
+      { pos: [-10.5, 0.08, -25.5], kind: 'metal', label: 'Sắt vụn (+3 Kim loại)', ringColor: 0x9bb0c7 },
+      { pos: [10.5, 0.08, -25.5], kind: 'medkit', label: 'Túi cứu thương trên xe', ringColor: 0xff526c },
+      { pos: [23.5, 0.08, -13.5], kind: 'water', label: 'Nước cứu hộ (+Water)', ringColor: 0x45b8e8 },
+      { pos: [27.5, 0.08, -6.5], kind: 'food', label: 'Khẩu phần quân đội (+Food)', ringColor: 0xe8a445 },
+      { pos: [26.5, 0.08, 7.5], kind: 'metal', label: 'Linh kiện máy móc (+3 Kim loại)', ringColor: 0x9bb0c7 },
+      { pos: [23.5, 0.08, 14.5], kind: 'bandage', label: 'Băng gạc trong hẻm', ringColor: 0xff94a8 },
+      { pos: [18.5, 0.08, 28.5], kind: 'ammo', label: 'Đạn dự trữ phía Nam', ringColor: 0xffd252 },
+      { pos: [10.5, 0.08, 29.5], kind: 'wood', label: 'Gỗ đóng kiện (+3 Gỗ)', ringColor: 0xc28a52 },
+      { pos: [-10.5, 0.08, 29.5], kind: 'metal', label: 'Thùng kim loại (+3 Kim loại)', ringColor: 0x9bb0c7 },
+      { pos: [-23.5, 0.08, 28.5], kind: 'food', label: 'Lương khô trong kho (+Food)', ringColor: 0xe8a445 },
+      { pos: [27.5, 0.08, 20.5], kind: 'water', label: 'Nước suối bên đường (+Water)', ringColor: 0x45b8e8 },
     ]
 
     items.forEach((it, idx) => {

@@ -526,27 +526,29 @@ export class Ui {
 
       <div class="hud-panel survival">
         <div class="survival-top">
-          <b class="phase-tag" data-slot="phase">NGÀY 1 · NẮNG SÁNG</b>
-          <strong data-slot="timer">5:00</strong>
+          <div><span class="hud-kicker">THỜI GIAN</span><b class="phase-tag" data-slot="phase">NGÀY 1 · NẮNG SÁNG</b></div>
+          <strong class="hud-timer" data-slot="timer">5:00</strong>
         </div>
-        <div class="base-status">Tường/Cổng 100% · Tháp súng 1/4 · Đầy đạn</div>
-        <div class="compass">LINH KIỆN RADIO · 20m</div>
+        <div class="hud-block base-block"><span class="hud-kicker">PHÒNG THỦ CĂN CỨ</span><div class="base-status">Tường/Cổng 100% · Tháp súng 1/4 · Đầy đạn</div></div>
+        <div class="hud-block objective-block"><span class="hud-kicker">MỤC TIÊU</span><div class="compass">LINH KIỆN RADIO · 20m</div></div>
+        <div class="hud-block survival-block"><span class="hud-kicker">SINH TỒN</span>
         <div class="stat"><label>MÁU</label><i><em data-bar="health"></em></i></div>
         <div class="stat stat-hunger"><label>ĐÓI</label><i><em data-bar="hunger"></em></i></div>
         <div class="stat stat-thirst"><label>KHÁT</label><i><em data-bar="thirst"></em></i></div>
         <div class="stat stat-stamina"><label>THỂ LỰC</label><i><em data-bar="stamina"></em></i></div>
         <div class="stat stat-infection"><label>NHIỄM ĐỘC</label><i><em data-bar="infection" style="width:0%"></em></i></div>
         <div class="stat stat-sanity"><label>TINH THẦN</label><i><em data-bar="sanity"></em></i></div>
+        </div>
         <div class="hud-meta">
-          WAVE <b data-slot="wave">0</b> · HẠ <b data-slot="kills">0</b> · RADIO <b data-slot="radio">0/3</b><br/>
-          GỖ <b data-slot="wood">4</b> · THÉP <b data-slot="metal">4</b> · ĐIỂM <b data-slot="score">0</b>
+          <span>WAVE <b data-slot="wave">0</b></span><span>HẠ <b data-slot="kills">0</b></span><span>RADIO <b data-slot="radio">0/3</b></span>
+          <span>GỖ <b data-slot="wood">4</b></span><span>THÉP <b data-slot="metal">4</b></span><span>ĐIỂM <b data-slot="score">0</b></span>
         </div>
       </div>
 
       <div class="hud-actions-top">
-        <button class="hud-pill" data-action="open-craft">CĂN CỨ & CHẾ TẠO [B]</button>
-        <button class="hud-pill hud-pill-night" data-action="skip-night">VÀO ĐÊM NGAY</button>
-        <button class="hud-pause" data-action="pause" aria-label="Tạm dừng">Ⅱ</button>
+        <button class="hud-pill hud-pill-base" data-action="open-craft"><b>[B]</b> CĂN CỨ</button>
+        <button class="hud-pill hud-pill-night" data-action="skip-night"><b>[N]</b> ĐÊM NGAY</button>
+        <button class="hud-pause" data-action="pause" aria-label="Tạm dừng">Ⅱ<small>DỪNG</small></button>
       </div>
 
       <div class="weapon">

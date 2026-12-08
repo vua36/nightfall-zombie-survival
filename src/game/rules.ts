@@ -479,8 +479,6 @@ export function tick(s: RunState, dt: number): RunState {
   const thirst = Math.max(0, s.thirst - thirstDrain * dt)
 
   let health = s.health
-  if (hunger <= 0 || thirst <= 0) health = Math.max(0, health - 2.0 * dt)
-  if (s.infection > 0) health = Math.max(0, health - (0.35 + (s.infection / 100) * 2.2) * dt)
 
   const inDarkness = isNight && !s.flashlightOn && !s.torchActive
   let sanity = s.sanity
@@ -510,19 +508,7 @@ export function tick(s: RunState, dt: number): RunState {
   }
 
   if (next.health <= 0) {
-    return { ...next, health: 0, phase: 'lost', loseReason: next.infection >= 50 ? 'infection' : 'lives' }
-  }
-  if (next.infection >= 100) {
-    return { ...next, infection: 100, phase: 'lost', loseReason: 'infection' }
-  }
-  if (next.sanity <= 0) {
-    return { ...next, sanity: 0, phase: 'lost', loseReason: 'sanity' }
-  }
-  if (s.total > 0 && timeLeft <= 0) {
-    return { ...next, phase: 'lost', loseReason: 'time' }
-  }
-  if (s.total === 0 && timeLeft <= 0 && s.phaseOfDay === 'day' && s.night === 1 && s.elapsed >= CONFIG.run.seconds - 0.01 && s.zombiesAlive === 0 && s.wave === 0) {
-    return { ...next, phase: 'lost', loseReason: 'time' }
+    return { ...next, health: 0, phase: 'lost', loseReason: 'lives' }
   }
   return next
 }

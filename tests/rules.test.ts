@@ -41,18 +41,19 @@ describe('run rules', () => {
     expect(s.lives).toBe(CONFIG.run.lives - 2)
   })
 
-  it('loses on zero lives or when time runs out', () => {
+  it('loses only after repeated zombie damage removes all lives', () => {
     let s = createRun(5)
     for (let i = 0; i < CONFIG.run.lives; i += 1) s = damage(s, true).state
     expect(s.phase).toBe('lost')
     expect(s.loseReason).toBe('lives')
     const t = tick(createRun(5), CONFIG.run.seconds)
-    expect(t.phase).toBe('lost')
-    expect(t.loseReason).toBe('time')
+    expect(t.phase).toBe('playing')
+    expect(t.timeLeft).toBe(0)
   })
 
   it('freezes state after the run ends', () => {
-    const lost = tick(createRun(5), CONFIG.run.seconds)
+    let lost = createRun(5)
+    for (let i = 0; i < CONFIG.run.lives; i += 1) lost = damage(lost, true).state
     expect(tick(lost, 1)).toBe(lost)
     expect(collect(lost).points).toBe(0)
   })
